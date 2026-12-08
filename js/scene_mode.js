@@ -1123,180 +1123,8 @@
         return '⚔️ 5e SRD';
     }
 
-    function classifySeventhSeaRole(tok) {
-        if (window.seventhSeaTokenBar && typeof window.seventhSeaTokenBar.classifySeventhSeaToken === 'function') {
-            try { return window.seventhSeaTokenBar.classifySeventhSeaToken(tok); } catch (e) {}
-        }
-        if (!tok) return 'hero';
-        const sm = tok.sysMeta;
-        if (sm && sm.s7Role) {
-            if (sm.s7Role === 'b') return 'brute';
-            if (sm.s7Role === 'v') return 'villain';
-            if (sm.s7Role === 'm') return 'monster';
-            if (sm.s7Role === 'h') return 'hero';
-        }
-        if (isPcToken(tok)) return 'hero';
-        const hpMax = parseInt(tok.hpMax, 10) || 0;
-        if (hpMax > 0 && hpMax !== 20 && hpMax !== 25 && hpMax <= 16) return 'brute';
-        return 'monster';
-    }
-
-    function hasSeventhSeaDuro(tok, hpMax) {
-        if (hpMax >= 25) return true;
-        const ps = tok && tok.pcSheet;
-        if (!ps || !Array.isArray(ps.advantages)) return false;
-        return ps.advantages.some(a => {
-            const name = typeof a === 'object' ? (a && a.name) : a;
-            return name && String(name).toLowerCase().includes('duro da uccidere');
-        });
-    }
-
-    function buildSeventhSeaHealthBar(tok) {
-        const role = classifySeventhSeaRole(tok);
-        const hpMax = Math.max(1, parseInt(tok.hpMax, 10) || (role === 'brute' ? 6 : 20));
-        const hpCurr = Math.max(0, Math.min(hpMax, parseInt(tok.hpCurrent, 10) || 0));
-        const wounds = Math.max(0, Math.min(hpMax, hpMax - hpCurr));
-
-        const wrap = document.createElement('div');
-        wrap.className = 'vsm-s7-bar';
-        wrap.dataset.s7Role = role;
-
-        if (role === 'brute') {
-            // Modello 4A: Squadra di Sgherri — tasselli discreti in bronzo/ambra + "⚔️ X/Y"
-            const pct = hpCurr / hpMax;
-            const activeCol = pct <= 0 ? '#6b7280' : (pct <= 0.25 ? '#ef4444' : (pct <= 0.5 ? '#f97316' : '#f59e0b'));
-            wrap.style.borderColor = hpCurr <= 0 ? '#6b7280' : '#d97706';
-            if (hpMax <= 12) {
-                wrap.style.gap = hpMax >= 9 ? '1px' : '1.5px';
-                for (let i = 0; i < hpMax; i++) {
-                    const seg = document.createElement('div');
-                    seg.className = 'vsm-s7-seg';
-                    if (i < hpCurr) {
-                        const fill = document.createElement('div');
-                        fill.className = 'vsm-s7-seg-fill';
-                        fill.style.width = '100%';
-                        fill.style.background = activeCol;
-                        seg.appendChild(fill);
-                    }
-                    wrap.appendChild(seg);
-                }
-            } else {
-                const seg = document.createElement('div');
-                seg.className = 'vsm-s7-seg';
-                const fill = document.createElement('div');
-                fill.className = 'vsm-s7-seg-fill';
-                fill.style.width = Math.round(pct * 100) + '%';
-                fill.style.background = activeCol;
-                seg.appendChild(fill);
-                wrap.appendChild(seg);
-            }
-            const ov = document.createElement('div');
-            ov.className = 'vsm-s7-overlay-txt';
-            ov.textContent = hpCurr <= 0 ? `💀 0/${hpMax}` : `⚔️ ${hpCurr}/${hpMax}`;
-            wrap.appendChild(ov);
-            return wrap;
-        }
-
-        // Mostro con HP non multiplo di 5 -> accumulo cremisi con 🐙 X/Y
-        if (role === 'monster' && !(hpMax >= 10 && hpMax <= 30 && hpMax % 5 === 0)) {
-            const pct = Math.round((wounds / hpMax) * 100);
-            wrap.style.borderColor = wounds >= hpMax ? '#ef4444' : '#be123c';
-            const seg = document.createElement('div');
-            seg.className = 'vsm-s7-seg';
-            if (pct > 0) {
-                const fill = document.createElement('div');
-                fill.className = 'vsm-s7-seg-fill';
-                fill.style.width = pct + '%';
-                fill.style.background = wounds >= hpMax ? '#991b1b' : '#e11d48';
-                seg.appendChild(fill);
-            }
-            wrap.appendChild(seg);
-            const ov = document.createElement('div');
-            ov.className = 'vsm-s7-overlay-txt';
-            ov.textContent = wounds >= hpMax ? `💀 ${wounds}/${hpMax}` : `🐙 ${wounds}/${hpMax}`;
-            wrap.appendChild(ov);
-            return wrap;
-        }
-
-        // Eroe (Modello 1), Malvagio (Modello 4B) o Mostro multiplo di 5 (Modello 4C): segmenti FD da sinistra a destra
-        const palettes = {
-            hero: ['#f59e0b', '#f97316', '#e11d48', '#b91c1c', '#991b1b'],
-            villain: ['#9333ea', '#c026d3', '#e11d48', '#991b1b', '#7f1d1d'],
-            monster: ['#e11d48', '#dc2626', '#b91c1c', '#991b1b', '#7f1d1d']
-        };
-        const palette = palettes[role] || palettes.hero;
-        let numSegs = 4;
-        if (role === 'hero') numSegs = hasSeventhSeaDuro(tok, hpMax) ? 5 : 4;
-        else if (role === 'villain') numSegs = (hpMax >= 25 && hpMax % 5 === 0) ? Math.min(5, Math.round(hpMax / 5)) : 4;
-        else numSegs = Math.max(2, Math.min(5, Math.round(hpMax / 5)));
-
-        const perSeg = Math.max(1, hpMax / numSegs);
-        const isHelpless = wounds >= hpMax;
-        wrap.style.borderColor = isHelpless ? '#ef4444' : (role === 'villain' ? '#a855f7' : (role === 'monster' ? '#e11d48' : '#d4af37'));
-
-        if (role === 'villain' || role === 'monster') {
-            const pfx = document.createElement('div');
-            pfx.className = 'vsm-s7-prefix';
-            pfx.style.background = role === 'villain' ? 'rgba(88, 28, 135, 0.85)' : 'rgba(136, 19, 55, 0.85)';
-            pfx.textContent = role === 'villain' ? '👑' : '🐙';
-            wrap.appendChild(pfx);
-        }
-
-        for (let i = 0; i < numSegs; i++) {
-            const segWounds = Math.max(0, Math.min(perSeg, wounds - i * perSeg));
-            const segPct = Math.round((segWounds / perSeg) * 100);
-            const isFull = segWounds >= perSeg;
-            const isPartial = segWounds > 0 && !isFull;
-            const isLast = (i === numSegs - 1);
-
-            const seg = document.createElement('div');
-            seg.className = 'vsm-s7-seg';
-            if (segPct > 0) {
-                const fill = document.createElement('div');
-                fill.className = 'vsm-s7-seg-fill';
-                fill.style.width = Math.max(8, segPct) + '%';
-                fill.style.background = palette[Math.min(i, palette.length - 1)];
-                seg.appendChild(fill);
-            }
-            const lbl = document.createElement('span');
-            lbl.className = 'vsm-s7-seg-lbl';
-            if (isFull) {
-                lbl.textContent = isLast ? '💀' : String(i + 1);
-                lbl.style.color = '#ffffff';
-            } else if (isPartial) {
-                lbl.textContent = `${Math.round(segWounds)}/${Math.round(perSeg)}`;
-                lbl.style.color = '#fef08a';
-            } else {
-                lbl.textContent = isLast ? '💀' : String(i + 1);
-                lbl.style.color = 'rgba(255, 255, 255, 0.36)';
-            }
-            seg.appendChild(lbl);
-            wrap.appendChild(seg);
-        }
-        return wrap;
-    }
-
     function buildRoleSubtitle(tok, sysId, dm) {
         if (tok.visible === false && dm) return tr('Nascosto (Solo DM)');
-        if (false) {
-            const role = classifySeventhSeaRole(tok);
-            const hpMax = Math.max(1, parseInt(tok.hpMax, 10) || 20);
-            const hpCurr = Math.max(0, Math.min(hpMax, parseInt(tok.hpCurrent, 10) || 0));
-            const wounds = Math.max(0, hpMax - hpCurr);
-            const dw = (tok.pcSheet && Number(tok.pcSheet.dramaticWounds)) || (role !== 'brute' ? Math.floor(wounds / 5) : 0);
-            const hp = (tok.pcSheet && tok.pcSheet.heroPoints !== undefined) ? Number(tok.pcSheet.heroPoints) : null;
-            const parts = [];
-            if (role === 'brute') parts.push(tr('Sgherri'));
-            else if (role === 'villain') parts.push(tr('Malvagio'));
-            else if (role === 'monster') parts.push(tr('Mostro'));
-            else if (hp !== null && (dm || isOwnedByLocalPlayer(tok))) parts.push(`PE ${hp}`);
-            if (dw > 0 && role !== 'brute') parts.push(`${tr('Fer. Dr.')} ${dw}`);
-            if (parts.length > 0) return parts.join(' · ');
-            return isPcToken(tok) ? tr('Eroe') : 'PNG';
-        }
-        if (false) {
-            return isPcToken(tok) ? tr('Personaggio') : 'PNG';
-        }
         // 5e SRD
         const ac = tok.ac || (tok.pcSheet && tok.pcSheet.ac) || (tok.statblock && tok.statblock.ac);
         const parts = [];
@@ -1364,18 +1192,14 @@
         card.appendChild(sub);
 
         if (shouldShowHpBar(tok, dm)) {
-            if (false) {
-                card.appendChild(buildSeventhSeaHealthBar(tok));
-            } else {
-                const cur = Math.max(0, Number(tok.hpCurrent) || 0);
-                const max = Math.max(1, Number(tok.hpMax) || 1);
-                const pct = Math.max(0, Math.min(100, Math.round((cur / max) * 100)));
-                const col = pct > 50 ? '#22c55e' : (pct > 25 ? '#f59e0b' : '#ef4444');
-                const bar = document.createElement('div');
-                bar.className = 'vsm-hp-wrap';
-                bar.innerHTML = `<div class="vsm-hp-fill" style="width:${pct}%;background:${col};"></div><div class="vsm-hp-txt">${cur}/${max}</div>`;
-                card.appendChild(bar);
-            }
+            const cur = Math.max(0, Number(tok.hpCurrent) || 0);
+            const max = Math.max(1, Number(tok.hpMax) || 1);
+            const pct = Math.max(0, Math.min(100, Math.round((cur / max) * 100)));
+            const col = pct > 50 ? '#22c55e' : (pct > 25 ? '#f59e0b' : '#ef4444');
+            const bar = document.createElement('div');
+            bar.className = 'vsm-hp-wrap';
+            bar.innerHTML = `<div class="vsm-hp-fill" style="width:${pct}%;background:${col};"></div><div class="vsm-hp-txt">${cur}/${max}</div>`;
+            card.appendChild(bar);
         }
 
         if (Array.isArray(tok.conditions) && tok.conditions.length > 0 && (dm || !isHidden)) {

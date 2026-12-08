@@ -305,7 +305,6 @@ function sortInitiativeParticipants() {
 }
 
 window.autoRollInitiative = function(includePCs = false) {
-    if (window.seventhSeaInitiative && window.seventhSeaInitiative.handlesTracker()) return; // Adattatore iniziativa custom (se presente)
     if (!engine.initiative) return;
     if (!Array.isArray(engine.initiative.participants) || engine.initiative.participants.length === 0) {
         setupInitiative();
@@ -461,9 +460,6 @@ function createSingleParticipantRow(p, index, isIndented = false) {
 // opts.skipRenderAndSync === true: aggiorna solo l'elenco del tracker, senza ridisegnare la mappa né spedire lo stato
 // (per i chiamanti che lo fanno già subito dopo). Senza opzioni il comportamento è quello di sempre.
 function renderTrackerList(opts) {
-    // Adattatore tracker custom (se presente)
-    if (window.seventhSeaInitiative && window.seventhSeaInitiative.handlesTracker()) { window.seventhSeaInitiative.renderTrackerList(opts); return; }
-    if (window.seventhSeaInitiative) window.seventhSeaInitiative.restoreCoreTrackerUi();
     const list = document.getElementById('tracker-list');
     if (!list) return;
     list.innerHTML = '';
@@ -626,7 +622,6 @@ window.removeParticipant = function(index) {
 };
 
 window.handleRollForInitiative = function(data) {
-    if (window.seventhSeaInitiative && window.seventhSeaInitiative.handlesTracker()) return; // Adattatore iniziativa custom (se presente)
     if (!data || typeof data !== 'object') return;
     if (typeof engine === 'undefined' || !engine || !engine.isDM) return;
     if (!engine.initiative || !Array.isArray(engine.initiative.participants) || engine.initiative.participants.length === 0) return;
@@ -885,7 +880,6 @@ document.getElementById('btn-tracker-reset').addEventListener('click', () => {
 });
 
 window.nextInitiativeTurn = function() {
-    if (window.seventhSeaInitiative && window.seventhSeaInitiative.handlesTracker()) return; // Adattatore iniziativa custom (se presente)
     if (!engine.initiative.participants || engine.initiative.participants.length === 0) return;
 
     const curIdx = engine.initiative.currentTurnIndex;
@@ -1299,7 +1293,6 @@ window.nextInitiativeTurn = function() {
 };
 
 window.prevInitiativeTurn = function() {
-    if (window.seventhSeaInitiative && window.seventhSeaInitiative.handlesTracker()) return; // Adattatore iniziativa custom (se presente)
     if (!engine.initiative.participants || engine.initiative.participants.length === 0) return;
     engine.initiative.currentTurnIndex = (engine.initiative.currentTurnIndex - 1 + engine.initiative.participants.length) % engine.initiative.participants.length;
     renderTrackerList();

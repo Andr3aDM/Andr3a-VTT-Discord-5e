@@ -14,12 +14,6 @@
     const FADE_MS = 400;
 
     const PRESET_COLORS = ['#0288d1', '#dc2626', '#059669', '#9333ea', '#d97706', '#e5e7eb', '#1f2937'];
-    const NCS_COLORS = {
-        discipline: '#f3f4f6',
-        exhaustion: '#18181b',
-        madness: '#b91c1c',
-        pain: '#6d28d9'
-    };
 
     const PHI = (1 + Math.sqrt(5)) / 2;
 
@@ -749,31 +743,7 @@
         if (!markIdSeen(data.id)) return;
         if (!isEnabled()) return;
 
-        // 1. Pool multi-colore personalizzato
-        if (data.ncsRoll && data.ncsRoll.pools) {
-            const p = data.ncsRoll.pools;
-            const items = [];
-            ['discipline', 'exhaustion', 'madness', 'pain'].forEach(k => {
-                const arr = Array.isArray(p[k]) ? p[k] : [];
-                arr.forEach(v => items.push({ sides: 6, value: Number(v) || 1, color: NCS_COLORS[k] }));
-            });
-            if (!items.length) return;
-            const summary = `🌙 ${esc(data.sender || '')} · ${esc(data.result || '')}`;
-            launch(items, summary);
-            return;
-        }
-
-        // 2. Pool d10 personalizzato
-        if (Array.isArray(data.s7Dice) && data.s7Dice.length > 0) {
-            const col = normalizeHex(data.diceColor || DEFAULT_COLOR);
-            const items = data.s7Dice.map(v => ({ sides: 10, value: Number(v) || 1, color: col }));
-            const dot = `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(col)};border:1px solid rgba(255,255,255,0.5);vertical-align:middle;margin-right:6px;"></span>`;
-            const summary = `${dot}⛵ ${esc(data.sender || 'Eroe')} · <span style="color:#34d399">${esc(data.result || '')}</span>`;
-            launch(items, summary);
-            return;
-        }
-
-        // 3. Dadi standard Core / 5e Scheda PG / 5e Compendio
+        // Dadi standard Core / 5e Scheda PG / 5e Compendio
         if (!Array.isArray(data.rolls) || data.rolls.length === 0) return;
         const col = normalizeHex(data.diceColor || getColor());
         const expr = String(data.expression || '');
@@ -794,18 +764,6 @@
         });
 
         launch(items, buildBannerForStandard(data, col));
-    }
-
-    function onSeventhSeaRoll(heroName, result, customColor, rollId) {
-        if (!result || !Array.isArray(result.dice) || result.dice.length === 0) return;
-        if (rollId && !markIdSeen(rollId)) return;
-        if (!isEnabled()) return;
-        const col = normalizeHex(customColor || getColor());
-        const items = result.dice.map(v => ({ sides: 10, value: Number(v) || 1, color: col }));
-        const dot = `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(col)};border:1px solid rgba(255,255,255,0.5);vertical-align:middle;margin-right:6px;"></span>`;
-        const raises = Number(result.totalRaises) || 0;
-        const summary = `${dot}⛵ ${esc(heroName || 'Eroe')} · <span style="color:#34d399">✨ ${raises} ${esc(T('Incrementi'))}</span>`;
-        launch(items, summary);
     }
 
     function isLocalOutgoingRoll(data) {
@@ -948,7 +906,6 @@
         launch,
         stop: stopAllImmediate,
         onRollPayload,
-        onSeventhSeaRoll,
         bindPanelUI,
         getStats: () => ({
             enabled: isEnabled(),

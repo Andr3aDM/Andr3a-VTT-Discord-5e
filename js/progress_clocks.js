@@ -471,23 +471,6 @@
                 }
             });
         }
-
-        // Supporto anche per chiamate dirette a window.seventhSeaInitiative._newRound (es. test)
-        if (window.seventhSeaInitiative && typeof window.seventhSeaInitiative._newRound === 'function' && !window.seventhSeaInitiative._newRound._vttClocksWrapped) {
-            const origS7New = window.seventhSeaInitiative._newRound;
-            const wrappedS7New = function () {
-                const eng = getEng();
-                const beforeR = (eng && eng.initiative && eng.initiative.s7) ? (eng.initiative.s7.round || 1) : null;
-                const res = origS7New.apply(this, arguments);
-                const afterR = (eng && eng.initiative && eng.initiative.s7) ? (eng.initiative.s7.round || 1) : null;
-                if (beforeR !== null && afterR !== null && afterR > beforeR) {
-                    onCustomRoundAdvanced(beforeR);
-                }
-                return res;
-            };
-            wrappedS7New._vttClocksWrapped = true;
-            window.seventhSeaInitiative._newRound = wrappedS7New;
-        }
     }
 
     // --- Operazioni CRUD sugli Orologi ---

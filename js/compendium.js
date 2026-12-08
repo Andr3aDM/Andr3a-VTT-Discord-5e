@@ -241,9 +241,7 @@
     };
 
     const SOURCE_LABELS = {
-        'XMM': "MM'25", 'MM': "MM'14", 'XPHB': "PHB'24", 'PHB': "PHB'14",
-        'XDMG': "DMG'24", 'DMG': "DMG'14", 'MPMM': 'MPMM', 'FTD': 'FTD',
-        'VGM': 'VGM', 'MTF': 'MTF', 'BGG': 'BGG', 'TCE': 'TCE', 'XGE': 'XGE'
+        'SRD': 'SRD 5.2.1', 'SRD5': 'SRD 5.2.1', 'SRD52': 'SRD 5.2.1'
     };
 
     // ==========================================
@@ -735,48 +733,54 @@
         spellTooltipCache.set(v.name.toLowerCase(), v);
     }
     [
-        'Acid Splash', 'Aid', 'Alarm', 'Alter Self', 'Animal Friendship', 'Animal Messenger', 'Animate Dead', 'Animate Objects',
-        'Antilife Shell', 'Antimagic Field', 'Arcane Eye', 'Arcane Lock', 'Armor of Agathys', 'Arms of Hadar', 'Astral Projection',
-        'Augury', 'Aura of Life', 'Aura of Purity', 'Aura of Vitality', 'Awaken', 'Bane', 'Banishing Smite', 'Barkskin',
-        'Beacon of Hope', 'Bestow Curse', 'Bigby\'s Hand', 'Blade Barrier', 'Blade Ward', 'Bless', 'Blight', 'Blinding Smite',
-        'Blindness/Deafness', 'Blink', 'Blur', 'Burning Hands', 'Call Lightning', 'Calm Emotions', 'Chain Lightning', 'Charm Monster',
-        'Charm Person', 'Chill Touch', 'Chromatic Orb', 'Circle of Death', 'Clairvoyance', 'Clone', 'Cloud of Daggers', 'Cloudkill',
-        'Color Spray', 'Compelled Duel', 'Comprehend Languages', 'Compulsion', 'Confusion', 'Conjure Animals', 'Conjure Barrage',
-        'Conjure Celestial', 'Conjure Elemental', 'Conjure Fey', 'Conjure Minor Elementals', 'Conjure Volley', 'Conjure Woodland Beings',
-        'Contact Other Plane', 'Contagion', 'Contingency', 'Continual Flame', 'Control Water', 'Control Weather', 'Create Food and Water',
-        'Create Undead', 'Create or Destroy Water', 'Creation', 'Crown of Madness', 'Crusader\'s Mantle', 'Cure Wounds', 'Dancing Lights',
-        'Darkness', 'Darkvision', 'Daylight', 'Death Ward', 'Delayed Blast Fireball', 'Demiplane', 'Destructive Wave', 'Detect Evil and Good',
-        'Detect Poison and Disease', 'Detect Thoughts', 'Disguise Self', 'Disintegrate', 'Dispel Evil and Good', 'Divination', 'Divine Favor',
-        'Divine Word', 'Dominate Beast', 'Dominate Monster', 'Dominate Person', 'Druidcraft', 'Earthquake', 'Eldritch Blast', 'Elemental Weapon',
-        'Enhance Ability', 'Enlarge/Reduce', 'Ensnaring Strike', 'Entangle', 'Enthrall', 'Etherealness', 'Evard\'s Black Tentacles',
-        'Expeditious Retreat', 'Eyebite', 'Fabricate', 'False Life', 'Fear', 'Feather Fall', 'Feeblemind', 'Feign Death', 'Find Familiar',
-        'Find Steed', 'Find Traps', 'Find the Path', 'Finger of Death', 'Fire Bolt', 'Fire Shield', 'Fire Storm', 'Flaming Sphere',
-        'Flesh to Stone', 'Fog Cloud', 'Forbiddance', 'Forcecage', 'Foresight', 'Freedom of Movement', 'Friends', 'Gaseous Form', 'Gate',
-        'Geas', 'Gentle Repose', 'Giant Insect', 'Glibness', 'Globe of Invulnerability', 'Glyph of Warding', 'Goodberry', 'Grease',
-        'Greater Restoration', 'Guardian of Faith', 'Guards and Wards', 'Guidance', 'Gust of Wind', 'Hail of Thorns', 'Hallow',
-        'Hallucinatory Terrain', 'Harm', 'Haste', 'Heal', 'Healing Word', 'Heat Metal', 'Hellish Rebuke', 'Heroes\' Feast', 'Heroism',
-        'Hex', 'Holy Aura', 'Hunger of Hadar', 'Hunter\'s Mark', 'Hypnotic Pattern', 'Ice Storm', 'Identify', 'Illusory Script',
-        'Imprisonment', 'Incendiary Cloud', 'Inflict Wounds', 'Insect Plague', 'Instant Summons', 'Irresistible Dance', 'Jump', 'Knock',
-        'Legend Lore', 'Leomund\'s Secret Chest', 'Leomund\'s Tiny Hut', 'Lesser Restoration', 'Levitate', 'Light', 'Locate Animals or Plants',
-        'Locate Creature', 'Locate Object', 'Longstrider', 'Mage Hand', 'Magic Circle', 'Magic Jar', 'Magic Mouth', 'Magic Weapon',
-        'Major Image', 'Mass Cure Wounds', 'Mass Heal', 'Mass Healing Word', 'Mass Suggestion', 'Maze', 'Meld into Stone', 'Melf\'s Acid Arrow',
-        'Mending', 'Message', 'Meteor Swarm', 'Mind Blank', 'Minor Illusion', 'Mirage Arcane', 'Mirror Image', 'Mislead', 'Modify Memory',
-        'Moonbeam', 'Mordenkainen\'s Faithful Hound', 'Mordenkainen\'s Magnificent Mansion', 'Mordenkainen\'s Private Sanctum',
-        'Mordenkainen\'s Sword', 'Move Earth', 'Nondetection', 'Nystul\'s Magic Aura', 'Otiluke\'s Freezing Sphere', 'Otiluke\'s Resilient Sphere',
-        'Otto\'s Irresistible Dance', 'Pass without Trace', 'Phantasmal Force', 'Phantasmal Killer', 'Phantom Steed', 'Planar Ally',
-        'Planar Binding', 'Plant Growth', 'Poison Spray', 'Power Word Heal', 'Power Word Stun', 'Prayer of Healing', 'Prestidigitation',
-        'Prismatic Spray', 'Prismatic Wall', 'Produce Flame', 'Programmed Illusion', 'Project Image', 'Protection from Energy',
-        'Protection from Evil and Good', 'Protection from Poison', 'Purify Food and Drink', 'Raise Dead', 'Rary\'s Telepathic Bond',
-        'Ray of Enfeeblement', 'Ray of Frost', 'Ray of Sickness', 'Regenerate', 'Reincarnate', 'Remove Curse', 'Resistance', 'Resurrection',
-        'Reverse Gravity', 'Revivify', 'Rope Trick', 'Sacred Flame', 'Sanctuary', 'Scorching Ray', 'Scrying', 'Searing Smite', 'See Invisibility',
-        'Seeming', 'Sending', 'Sequester', 'Shatter', 'Shield of Faith', 'Shillelagh', 'Shocking Grasp', 'Silence', 'Silent Image',
-        'Simulacrum', 'Sleep', 'Sleet Storm', 'Slow', 'Spare the Dying', 'Speak with Animals', 'Speak with Dead', 'Speak with Plants',
-        'Spider Climb', 'Spike Growth', 'Spirit Guardians', 'Spiritual Weapon', 'Staggering Smite', 'Steed', 'Stone Shape', 'Stoneskin',
-        'Storm of Vengeance', 'Suggestion', 'Sunbeam', 'Sunburst', 'Symbol', 'Tasha\'s Hideous Laughter', 'Telekinesis', 'Telepathy',
-        'Teleportation Circle', 'Thaumaturgy', 'Thorn Whip', 'Thunderous Smite', 'Thunderwave', 'Toll the Dead', 'Tongues', 'Transport via Plants',
-        'Tree Stride', 'True Polymorph', 'True Resurrection', 'True Seeing', 'True Strike', 'Tsunami', 'Unseen Servant', 'Vampiric Touch',
-        'Vicious Mockery', 'Wall of Fire', 'Wall of Ice', 'Wall of Stone', 'Wall of Thorns', 'Warding Bond', 'Water Walk', 'Web', 'Weird',
-        'Wind Walk', 'Wind Wall', 'Wish', 'Witch Bolt', 'Wrathful Smite'
+        'Acid Arrow', 'Acid Splash', 'Aid', 'Alarm', 'Alter Self', 'Animal Friendship', 'Animal Messenger', 'Animal Shapes',
+        'Animate Dead', 'Animate Objects', 'Antilife Shell', 'Antimagic Field', 'Antipathy/Sympathy', 'Arcane Eye',
+        'Arcane Hand', 'Arcane Lock', 'Arcane Sword', 'Arcanist\'s Magic Aura', 'Astral Projection', 'Augury', 'Awaken',
+        'Bane', 'Banishment', 'Barkskin', 'Beacon of Hope', 'Bestow Curse', 'Black Tentacles', 'Blade Barrier', 'Bless',
+        'Blight', 'Blindness/Deafness', 'Blink', 'Blur', 'Burning Hands', 'Call Lightning', 'Calm Emotions',
+        'Chain Lightning', 'Charm Person', 'Chill Touch', 'Chromatic Orb', 'Circle of Death', 'Clairvoyance', 'Clone',
+        'Cloudkill', 'Color Spray', 'Command', 'Commune', 'Commune with Nature', 'Comprehend Languages', 'Compulsion',
+        'Cone of Cold', 'Confusion', 'Conjure Animals', 'Conjure Celestial', 'Conjure Elemental', 'Conjure Fey',
+        'Conjure Minor Elementals', 'Conjure Woodland Beings', 'Contact Other Plane', 'Contagion', 'Contingency',
+        'Continual Flame', 'Control Water', 'Control Weather', 'Counterspell', 'Create Food and Water',
+        'Create or Destroy Water', 'Create Undead', 'Creation', 'Cure Wounds', 'Dancing Lights', 'Darkness', 'Darkvision',
+        'Daylight', 'Death Ward', 'Delayed Blast Fireball', 'Demiplane', 'Detect Evil and Good', 'Detect Magic',
+        'Detect Poison and Disease', 'Detect Thoughts', 'Dimension Door', 'Disguise Self', 'Disintegrate',
+        'Dispel Evil and Good', 'Dispel Magic', 'Dissonant Whispers', 'Divination', 'Divine Favor', 'Divine Word',
+        'Dominate Beast', 'Dominate Monster', 'Dominate Person', 'Dream', 'Druidcraft', 'Earthquake', 'Eldritch Blast',
+        'Enhance Ability', 'Enlarge/Reduce', 'Entangle', 'Enthrall', 'Etherealness', 'Expeditious Retreat', 'Eyebite',
+        'Fabricate', 'Faerie Fire', 'Faithful Hound', 'False Life', 'Fear', 'Feather Fall', 'Find Familiar', 'Find Steed',
+        'Find the Path', 'Find Traps', 'Finger of Death', 'Fire Bolt', 'Fire Shield', 'Fire Storm', 'Fireball',
+        'Flame Blade', 'Flame Strike', 'Flaming Sphere', 'Flesh to Stone', 'Floating Disk', 'Fly', 'Fog Cloud',
+        'Forbiddance', 'Forcecage', 'Foresight', 'Freedom of Movement', 'Freezing Sphere', 'Gaseous Form', 'Gate', 'Geas',
+        'Gentle Repose', 'Giant Insect', 'Glibness', 'Globe of Invulnerability', 'Glyph of Warding', 'Goodberry', 'Grease',
+        'Greater Invisibility', 'Greater Restoration', 'Guardian of Faith', 'Guards and Wards', 'Guidance', 'Guiding Bolt',
+        'Gust of Wind', 'Hallow', 'Hallucinatory Terrain', 'Harm', 'Haste', 'Heal', 'Healing Word', 'Heat Metal',
+        'Hellish Rebuke', 'Heroes\' Feast', 'Heroism', 'Hideous Laughter', 'Hold Monster', 'Hold Person', 'Holy Aura',
+        'Hunter\'s Mark', 'Hypnotic Pattern', 'Ice Storm', 'Identify', 'Illusory Script', 'Imprisonment',
+        'Incendiary Cloud', 'Inflict Wounds', 'Insect Plague', 'Instant Summons', 'Invisibility', 'Irresistible Dance',
+        'Jump', 'Knock', 'Legend Lore', 'Lesser Restoration', 'Levitate', 'Light', 'Lightning Bolt',
+        'Locate Animals or Plants', 'Locate Creature', 'Locate Object', 'Longstrider', 'Mage Armor', 'Mage Hand',
+        'Magic Circle', 'Magic Jar', 'Magic Missile', 'Magic Mouth', 'Magic Weapon', 'Magnificent Mansion', 'Major Image',
+        'Mass Cure Wounds', 'Mass Heal', 'Mass Healing Word', 'Mass Suggestion', 'Maze', 'Meld into Stone', 'Mending',
+        'Message', 'Meteor Swarm', 'Mind Blank', 'Minor Illusion', 'Mirage Arcane', 'Mirror Image', 'Mislead',
+        'Misty Step', 'Modify Memory', 'Moonbeam', 'Move Earth', 'Nondetection', 'Pass without Trace', 'Passwall',
+        'Phantasmal Killer', 'Phantom Steed', 'Planar Ally', 'Planar Binding', 'Plane Shift', 'Plant Growth',
+        'Poison Spray', 'Polymorph', 'Power Word Kill', 'Power Word Stun', 'Prayer of Healing', 'Prestidigitation',
+        'Prismatic Spray', 'Prismatic Wall', 'Private Sanctum', 'Produce Flame', 'Programmed Illusion', 'Project Image',
+        'Protection from Energy', 'Protection from Evil and Good', 'Protection from Poison', 'Purify Food and Drink',
+        'Raise Dead', 'Ray of Enfeeblement', 'Ray of Frost', 'Ray of Sickness', 'Regenerate', 'Reincarnate',
+        'Remove Curse', 'Resilient Sphere', 'Resistance', 'Resurrection', 'Reverse Gravity', 'Revivify', 'Rope Trick',
+        'Sacred Flame', 'Sanctuary', 'Scorching Ray', 'Scrying', 'Secret Chest', 'See Invisibility', 'Seeming', 'Sending',
+        'Sequester', 'Shapechange', 'Shatter', 'Shield', 'Shield of Faith', 'Shillelagh', 'Shocking Grasp', 'Silence',
+        'Silent Image', 'Simulacrum', 'Sleep', 'Sleet Storm', 'Slow', 'Spare the Dying', 'Speak with Animals',
+        'Speak with Dead', 'Speak with Plants', 'Spider Climb', 'Spike Growth', 'Spirit Guardians', 'Spiritual Weapon',
+        'Stone Shape', 'Stoneskin', 'Storm of Vengeance', 'Suggestion', 'Sunbeam', 'Sunburst', 'Symbol', 'Telekinesis',
+        'Telepathic Bond', 'Teleport', 'Teleportation Circle', 'Thaumaturgy', 'Thunderwave', 'Time Stop', 'Tiny Hut',
+        'Tongues', 'Transport via Plants', 'Tree Stride', 'True Polymorph', 'True Resurrection', 'True Seeing',
+        'True Strike', 'Unseen Servant', 'Vampiric Touch', 'Vicious Mockery', 'Wall of Fire', 'Wall of Force',
+        'Wall of Ice', 'Wall of Stone', 'Wall of Thorns', 'Warding Bond', 'Water Breathing', 'Water Walk', 'Web', 'Weird',
+        'Wind Walk', 'Wind Wall', 'Wish', 'Word of Recall', 'Zone of Truth'
     ].forEach(sp => {
         if (!knownSpellsRegistry.has(sp.toLowerCase())) {
             knownSpellsRegistry.set(sp.toLowerCase(), sp);
@@ -2011,7 +2015,7 @@
 
             const capFirst = (s) => s ? (s.charAt(0).toUpperCase() + s.slice(1)) : '';
 
-            // Fonte e Pagina (es. XMM p146 -> MM'25 p146)
+            // Fonte e Pagina (es. SRD p146 -> SRD 5.2.1 p146)
             const rawSource = String(m.source || m.fonte || '').trim();
             const cleanSource = SOURCE_LABELS[rawSource.toUpperCase()] || rawSource;
             const rawPage = m.page || m.pagina;
@@ -3255,9 +3259,6 @@
             if (!win) return;
             win.style.display = 'flex';
             win.style.zIndex = '1150';
-            if (typeof window !== 'undefined' && window.seventhSeaCompendium && typeof window.seventhSeaCompendium.syncCompendiumSystemUI === 'function') {
-                window.seventhSeaCompendium.syncCompendiumSystemUI(statblockToDisplay);
-            }
 
             const eng = getEngine();
             const selectedToken = (eng && eng.selectedTokenId)

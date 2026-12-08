@@ -251,10 +251,6 @@
                 const selTok = engine.tokens.find(t => t && t.id === engine.selectedTokenId);
                 if (selTok) window.updateSelectedTokenControls(selTok);
             }
-
-            if (typeof window !== 'undefined' && window.seventhSeaCompendium && typeof window.seventhSeaCompendium.syncCompendiumSystemUI === 'function') {
-                window.seventhSeaCompendium.syncCompendiumSystemUI();
-            }
         }
     };
 
