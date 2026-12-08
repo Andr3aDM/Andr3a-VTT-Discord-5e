@@ -608,7 +608,10 @@
 
         if (bannerEl) {
             if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
-            if (summaryHtml) {
+            // Quando il sistema Toast unificato (roll_toast.js) è presente, gestisce lui il badge risultato
+            // in tutti gli stili (e in modalità Off non mostra alcun badge fantasma).
+            const handledByRollToast = (typeof window.vttRollToast === 'object' && window.vttRollToast !== null);
+            if (summaryHtml && !handledByRollToast) {
                 bannerEl.innerHTML = summaryHtml;
                 lastSummaryText = bannerEl.textContent || '';
                 bannerEl.style.display = 'block';
@@ -713,7 +716,11 @@
     }
 
     function buildBannerForStandard(data, diceColor) {
-        const name = esc(data.sender || data.player || '');
+        const rawPlayer = String(data.player || '').replace(/\s*\(🔒\s*Segreto DM\)\s*/gi, '').trim();
+        const bm = rawPlayer.match(/^(.*?)\s*\[([^\]]+)\]\s*$/);
+        const actor = String(data.charName || data.creatureName || (bm ? bm[1].trim() : '') || data.sender || rawPlayer || '').trim();
+        const reason = String(data.reason || data.label || data.rollLabel || (bm ? bm[2].trim() : '') || '').trim();
+        const name = esc(actor) + (reason ? ` · <span style="color:#7dd3fc">${esc(reason)}</span>` : '');
         const expr = String(data.expression || '');
         const bonus = Number(data.bonus) || 0;
         const bStr = fmtBonus(bonus);

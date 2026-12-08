@@ -426,13 +426,16 @@
         const parsed = parseRollPayload(payload);
         if (!parsed) return false;
         const forceShow = !!(opts && opts.force);
+        const isPreview = !!(opts && opts.isPreview);
         const styleId = (opts && opts.style) || getStyle();
         if (!forceShow && (styleId === 'off' || styleId === 'silent')) return false;
-        if (!forceShow && !isTvMode() && isChatPanelOpen()) return false;
         if (!forceShow && parsed.id && !markShown(parsed.id)) return false;
 
         const stack = ensureStack();
         updateStackPositionClass();
+        if (isPreview) {
+            stack.querySelectorAll('.vtt-rt-preview').forEach(el => el.remove());
+        }
         while (stack.children.length >= MAX_STACK) {
             stack.removeChild(stack.firstChild);
         }
@@ -519,6 +522,13 @@
             `;
         }
 
+        const dismissMs = (opts && Number(opts.durationMs) > 0) ? Number(opts.durationMs) : AUTO_DISMISS_MS;
+        if (isPreview) {
+            card.classList.add('vtt-rt-preview');
+            const tf = card.querySelector('.vtt-rt-timer-fill');
+            if (tf) tf.style.animationDuration = (dismissMs / 1000).toFixed(2) + 's';
+        }
+
         let timerId = null;
         const dismiss = () => {
             clearTimeout(timerId);
@@ -529,7 +539,7 @@
         card.addEventListener('click', dismiss);
         card.addEventListener('mouseenter', () => clearTimeout(timerId));
         card.addEventListener('mouseleave', () => { timerId = setTimeout(dismiss, 2200); });
-        timerId = setTimeout(dismiss, AUTO_DISMISS_MS);
+        timerId = setTimeout(dismiss, dismissMs);
 
         stack.appendChild(card);
         return true;
@@ -561,19 +571,20 @@
                 const res = origAppend.apply(this, arguments);
 
                 if (!alreadyLogged && playerOrData && typeof playerOrData === 'object') {
-                    const useToast = isTvMode() || (getStyle() !== 'off' && !wasOpen);
-                    if (useToast) {
+                    const styleActive = getStyle() !== 'off' && getStyle() !== 'silent';
+                    if (styleActive) {
                         showToast(playerOrData);
-                        // Se il chiamante (es. dice.js / pcsheet.js / compendium.js) apre subito #chat-panel nella riga successiva,
-                        // richiudilo nel microtask PRIMA del paint: 0 sfarfallii e 0 file protetti modificati!
-                        pendingSuppressClose = true;
-                        const tok = suppressCloseToken;
-                        Promise.resolve().then(() => {
-                            pendingSuppressClose = false;
-                            if (tok !== suppressCloseToken) return;
-                            const cp = document.getElementById('chat-panel');
-                            if (cp && (isTvMode() || !wasOpen)) cp.style.display = 'none';
-                        });
+                        // Se la Chat era CHIUSA, mantienila chiusa senza aprirla (se era già aperta resta aperta!)
+                        if (!wasOpen) {
+                            pendingSuppressClose = true;
+                            const tok = suppressCloseToken;
+                            Promise.resolve().then(() => {
+                                pendingSuppressClose = false;
+                                if (tok !== suppressCloseToken) return;
+                                const cp = document.getElementById('chat-panel');
+                                if (cp && !wasOpen) cp.style.display = 'none';
+                            });
+                        }
                     }
                 }
                 return res;
@@ -595,16 +606,38 @@
         }
     }
 
+    function showStylePreview(stVal) {
+        if (!['1', '2', '3'].includes(stVal)) {
+            if (stackEl) stackEl.innerHTML = '';
+            return;
+        }
+        showToast({
+            charName: tr('Anteprima'),
+            player: `${tr('Anteprima')} [${tr('TS Forza')}]`,
+            expression: '1d20',
+            bonus: 5,
+            mode: 'total',
+            rolls: [{ dice: 20, raw: 14, total: 19 }],
+            result: 19
+        }, { force: true, style: stVal, isPreview: true, durationMs: 2800 });
+    }
+
     function bindControlsUI() {
         const selStyle = document.getElementById('chat-toast-style-select');
         if (selStyle && !selStyle._vttRtBound) {
             selStyle._vttRtBound = true;
-            selStyle.addEventListener('change', () => setStyle(selStyle.value));
+            selStyle.addEventListener('change', () => {
+                const chosen = setStyle(selStyle.value);
+                showStylePreview(chosen);
+            });
         }
         const selPos = document.getElementById('chat-toast-pos-select');
         if (selPos && !selPos._vttRtBound) {
             selPos._vttRtBound = true;
-            selPos.addEventListener('change', () => setPosition(selPos.value));
+            selPos.addEventListener('change', () => {
+                setPosition(selPos.value);
+                showStylePreview(getStyle());
+            });
         }
 
         window.addEventListener('storage', (e) => {
