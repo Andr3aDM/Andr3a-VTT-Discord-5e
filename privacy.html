@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy — Andr3a VTT (5e Discord Activity)</title>
+<style>
+  body { margin: 0; padding: 24px 16px; background: #0f1117; color: #e5e9f0; font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.6; }
+  main { max-width: 760px; margin: 0 auto; background: #181c27; border: 1px solid #31394f; border-radius: 12px; padding: 24px 26px; }
+  h1 { margin-top: 0; color: #c7d2fe; font-size: 21px; }
+  h2 { color: #93c5fd; font-size: 15.5px; margin-top: 20px; }
+  p, li { color: #cbd5e1; font-size: 13.5px; }
+  a { color: #7dd3fc; }
+  hr { border: none; border-top: 1px solid #2c354c; margin: 20px 0; }
+  code { background: #101420; padding: 1px 5px; border-radius: 4px; color: #bae6fd; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy Policy — Andr3a VTT (5e Discord Activity)</h1>
+  <p><em>Ultimo aggiornamento / Last updated: 2026-12-08</em></p>
+
+  <h2>1. Dati raccolti e finalità (Italiano)</h2>
+  <p><strong>Andr3a VTT 5e</strong> è un tavolo virtuale leggero eseguito nel browser come Discord Activity. Applichiamo il principio di minimizzazione: trattiamo solo lo stretto necessario per gestire la sessione live tra Master, Giocatori e Spettatori:</p>
+  <ul>
+    <li><strong>Identità Discord (solo scope minimo <code>identify</code>):</strong> ID utente Discord, nome visualizzato, avatar e ID del canale vocale attivo. Questi dati servono esclusivamente per mostrare i partecipanti al tavolo e legare temporaneamente il ruolo di Master all'ID del creatore della stanza (impedendo a terzi di sostituirlo durante la sessione e consentendogli di rientrare entro 90 secondi in caso di caduta di linea).</li>
+    <li><strong>Relay WebSocket effimero (zero database esterni):</strong> gli eventi di gioco (posizioni token, tiri di dado, nebbia di guerra, chat di sessione, handout) transitano solo in memoria attraverso Cloudflare Workers / Durable Objects per raggiungere i partecipanti dello stesso canale vocale e vengono eliminati automaticamente alla chiusura della stanza. Nessuna conversazione, mappa o scheda viene registrata su server esterni.</li>
+    <li><strong>Salvataggi esclusivamente locali nel browser:</strong> campagne, mappe, token e schede importati o creati dall'utente restano memorizzati localmente nel browser del proprio dispositivo (<code>IndexedDB</code> / <code>localStorage</code>). Puoi cancellarli in qualsiasi momento eliminando i dati del sito dal browser o usando i pulsanti interni di eliminazione.</li>
+    <li><strong>Zero tracciamento, zero pubblicità, zero rivendita dati:</strong> l'applicazione non utilizza cookie di profilazione, analytics di terze parti, pubblicità né chiamate verso servizi di tracciamento esterni.</li>
+  </ul>
+
+  <hr>
+
+  <h2>2. Data Collected &amp; Purpose (English)</h2>
+  <p><strong>Andr3a VTT 5e</strong> is a lightweight, independent virtual tabletop running in the browser as a Discord Activity. Following data-minimization principles, we process only the minimum information required to run a live tabletop session for Game Masters, Players, and read-only Spectators:</p>
+  <ul>
+    <li><strong>Discord identity (minimum <code>identify</code> scope only):</strong> Discord user ID, display name, avatar, and active voice channel ID. Used solely to identify participants in the active session and temporarily bind the Game Master host lock to the room creator's user ID (preventing unauthorized host takeover and allowing host reconnection within a 90-second grace window).</li>
+    <li><strong>Ephemeral WebSocket relay (no external database):</strong> live tabletop events (token positions, dice rolls, fog of war, session chat, handouts) pass transiently in memory through Cloudflare Workers / Durable Objects to reach participants in the same voice channel and are automatically discarded when the room closes. We do not log, store, or sell user data on external servers.</li>
+    <li><strong>Local browser storage only:</strong> campaigns, maps, tokens, and imported sheets remain stored locally in your own browser (<code>IndexedDB</code> / <code>localStorage</code>). You can delete them at any time by clearing site data in your browser or deleting campaigns inside the app.</li>
+    <li><strong>No tracking, ads, or data brokering:</strong> this application uses no third-party advertising, tracking cookies, or profiling analytics.</li>
+  </ul>
+</main>
+</body>
+</html>

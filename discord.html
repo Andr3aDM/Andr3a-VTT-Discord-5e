@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Andr3a VTT 5e — Discord Activity</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #181c27;
+    --border: #31394f;
+    --discord: #5865f2;
+    --discord-hi: #7289da;
+    --gold: #fbbf24;
+    --green: #4ade80;
+    --text: #eef2ff;
+    --muted: #9aa5be;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 15%, #1d2238 0%, var(--bg) 68%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  #lobby-screen {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .lobby-card {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(24, 28, 39, 0.96);
+    border: 2px solid var(--discord);
+    border-radius: 14px;
+    padding: 22px 22px 18px;
+    box-shadow: 0 18px 46px rgba(0,0,0,0.7);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand-row h1 {
+    margin: 0;
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: rgba(88, 101, 242, 0.22);
+    border: 1px solid var(--discord);
+    color: #c7d2fe;
+    white-space: nowrap;
+  }
+  .pill.local {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: #f59e0b;
+    color: #fde68a;
+  }
+  .user-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #111520;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid var(--discord-hi);
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .user-meta { min-width: 0; flex: 1; }
+  .user-name { font-size: 15px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .channel-info { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .room-status {
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #121724;
+    border: 1px solid #2c354c;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .room-status.has-host {
+    border-color: #22c55e;
+    background: rgba(22, 163, 74, 0.14);
+    color: #bbf7d0;
+  }
+  .room-status.grace {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.14);
+    color: #fde68a;
+  }
+
+  .local-fields {
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+    background: #121622;
+    border: 1px dashed #d97706;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 11.5px;
+  }
+  .local-fields label { color: #fde68a; font-weight: 700; font-size: 11px; display: block; margin-bottom: 2px; }
+  .local-fields input {
+    width: 100%;
+    background: #0b0e16;
+    color: #fff;
+    border: 1px solid #475569;
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .role-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .role-btn {
+    padding: 14px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.12s ease, filter 0.12s ease;
+    border: 2px solid transparent;
+  }
+  .role-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  .role-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .role-btn .ico { font-size: 26px; }
+  .role-btn .sub { font-size: 10.5px; font-weight: 500; opacity: 0.85; text-align: center; }
+  .role-btn.dm {
+    background: linear-gradient(135deg, #4338ca, #6d28d9);
+    border-color: #a78bfa;
+    color: #fff;
+  }
+  .role-btn.dm-rejoin {
+    background: linear-gradient(135deg, #b45309, #d97706);
+    border-color: #fcd34d;
+    color: #fff;
+  }
+  .role-btn.player {
+    background: linear-gradient(135deg, #0369a1, #0284c7);
+    border-color: #7dd3fc;
+    color: #fff;
+  }
+  .role-btn.spectator {
+    background: linear-gradient(135deg, #1e293b, #334155);
+    border-color: #64748b;
+    color: #e2e8f0;
+    flex-direction: row;
+    justify-content: center;
+    padding: 10px 14px;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+  }
+  .role-btn.spectator .ico { font-size: 20px; }
+  .role-btn.spectator .sub { text-align: left; font-size: 10.5px; }
+
+  #status-msg {
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+    min-height: 16px;
+    line-height: 1.4;
+  }
+  #status-msg.err { color: #fca5a5; }
+  .legal-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(49, 57, 79, 0.7);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legal-links a {
+    color: #93c5fd;
+    text-decoration: none;
+  }
+  .legal-links a:hover {
+    text-decoration: underline;
+    color: #dbeafe;
+  }
+
+  #app-frame-wrap {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+  }
+  #vtt-app-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+  #btn-back-to-lobby {
+    position: fixed;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    background: rgba(24, 28, 42, 0.88);
+    color: #c7d2fe;
+    border: 1px solid var(--discord);
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.55);
+    opacity: 0.72;
+    transition: opacity 0.15s ease;
+  }
+  #btn-back-to-lobby:hover { opacity: 1; background: #312e81; color: #fff; }
+</style>
+</head>
+<body>
+
+<div id="lobby-screen">
+  <div class="lobby-card">
+    <div class="brand-row">
+      <h1>🎲 Andr3a VTT 5e</h1>
+      <span id="env-badge" class="pill">🟣 Discord Activity</span>
+    </div>
+
+    <div class="user-box">
+      <div class="avatar" id="user-avatar">🎭</div>
+      <div class="user-meta">
+        <div class="user-name" id="user-display-name">Connessione a Discord…</div>
+        <div class="channel-info" id="channel-display">🔊 Ricerca canale vocale…</div>
+      </div>
+    </div>
+
+    <div class="room-status" id="room-status-box">
+      <span id="room-status-text">⏳ Verifica stanza nel canale…</span>
+      <button id="btn-refresh-status" type="button" style="background:#1e293b; color:#93c5fd; border:1px solid #334155; border-radius:5px; padding:2px 7px; font-size:10.5px; cursor:pointer;">↻</button>
+    </div>
+
+    <!-- Visibile SOLO fuori da Discord (per testare comodamente sul PC!) -->
+    <div class="local-fields" id="local-test-box">
+      <div style="color:#fbbf24; font-weight:700;">🧪 Modalità Test Locale (fuori da Discord)</div>
+      <div>
+        <label for="local-name-input">Il tuo nome simulato:</label>
+        <input id="local-name-input" type="text" value="Andrea" placeholder="Es. Andrea / Marco">
+      </div>
+      <div>
+        <label for="local-channel-input">Canale Vocale simulato (stesso codice su DM e Giocatore):</label>
+        <input id="local-channel-input" type="text" value="DISCORD-DEMO-01" placeholder="Es. DISCORD-DEMO-01">
+      </div>
+      <div>
+        <label for="local-ws-input">Relay WebSocket locale:</label>
+        <input id="local-ws-input" type="text" value="ws://127.0.0.1:8787/ws">
+      </div>
+    </div>
+
+    <div class="role-grid">
+      <button id="btn-enter-dm" type="button" class="role-btn dm" disabled>
+        <span class="ico" id="btn-enter-dm-ico">🛡️</span>
+        <span id="btn-enter-dm-label">Entra come Master</span>
+        <span class="sub" id="btn-enter-dm-sub">Console DM + Host del canale</span>
+      </button>
+      <button id="btn-enter-player" type="button" class="role-btn player" disabled>
+        <span class="ico">⚔️</span>
+        <span>Entra come Giocatore</span>
+        <span class="sub" id="btn-enter-player-sub">Unisciti subito al tavolo</span>
+      </button>
+    </div>
+
+    <button id="btn-enter-spectator" type="button" class="role-btn spectator" disabled>
+      <span class="ico">👁️</span>
+      <div>
+        <div>Entra come Spettatore</div>
+        <div class="sub" id="btn-enter-spectator-sub">Sola lettura · guarda mappa, dadi e chat senza toccare PG</div>
+      </div>
+    </button>
+
+    <div id="status-msg">Inizializzazione in corso…</div>
+
+    <div class="legal-links">
+      <a href="privacy.html" id="link-privacy">Privacy Policy</a>
+      <span>·</span>
+      <a href="terms.html" id="link-terms">Terms &amp; SRD 5.2.1 (CC-BY-4.0)</a>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Legale in-page (compatibile al 100% con iframe Discord, zero popup bloccati) -->
+<div id="legal-modal" style="display:none; position:fixed; inset:0; z-index:11000; background:rgba(8,10,16,0.82); align-items:center; justify-content:center; padding:16px;">
+  <div style="width:100%; max-width:740px; height:84vh; background:#181c27; border:2px solid var(--discord); border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 18px 46px rgba(0,0,0,0.8);">
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:#121622; border-bottom:1px solid var(--border);">
+      <strong id="legal-modal-title" style="color:#c7d2fe; font-size:14px;">Informazioni Legali</strong>
+      <button id="btn-close-legal" type="button" style="background:#334155; color:#fff; border:none; border-radius:6px; padding:4px 10px; font-size:12px; font-weight:700; cursor:pointer;">✕ Chiudi</button>
+    </div>
+    <iframe id="legal-modal-frame" style="flex:1; width:100%; border:none; background:#0f1117;"></iframe>
+  </div>
+</div>
+
+<div id="app-frame-wrap">
+  <button id="btn-back-to-lobby" type="button" title="Torna alla schermata di scelta ruolo Discord">🟣 Cambia Ruolo</button>
+  <iframe id="vtt-app-iframe" allow="clipboard-read; clipboard-write; autoplay"></iframe>
+</div>
+
+<script src="discord/config.js?v=1"></script>
+<script src="discord/discord_sdk_lite.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+
+  const cfg = window.VTT_DISCORD_CONFIG || {};
+  const isDiscord = window.VTTDiscordSdk && window.VTTDiscordSdk.isRunningInsideDiscord();
+  const urlParams = new URLSearchParams(window.location.search);
+
+  const envBadge = document.getElementById('env-badge');
+  const avatarEl = document.getElementById('user-avatar');
+  const nameEl = document.getElementById('user-display-name');
+  const channelEl = document.getElementById('channel-display');
+  const roomStatusBox = document.getElementById('room-status-box');
+  const roomStatusTxt = document.getElementById('room-status-text');
+  const localBox = document.getElementById('local-test-box');
+  const localNameInp = document.getElementById('local-name-input');
+  const localChanInp = document.getElementById('local-channel-input');
+  const localWsInp = document.getElementById('local-ws-input');
+  const btnDm = document.getElementById('btn-enter-dm');
+  const btnDmIco = document.getElementById('btn-enter-dm-ico');
+  const btnDmLabel = document.getElementById('btn-enter-dm-label');
+  const btnDmSub = document.getElementById('btn-enter-dm-sub');
+  const btnPlayer = document.getElementById('btn-enter-player');
+  const btnPlayerSub = document.getElementById('btn-enter-player-sub');
+  const btnSpectator = document.getElementById('btn-enter-spectator');
+  const btnSpectatorSub = document.getElementById('btn-enter-spectator-sub');
+  const statusMsg = document.getElementById('status-msg');
+  const lobbyScreen = document.getElementById('lobby-screen');
+  const frameWrap = document.getElementById('app-frame-wrap');
+  const appIframe = document.getElementById('vtt-app-iframe');
+  const btnBack = document.getElementById('btn-back-to-lobby');
+
+  const session = {
+    isDiscord,
+    ready: false,
+    userId: '',
+    displayName: 'Giocatore',
+    avatarUrl: '',
+    channelId: 'DISCORD-DEMO-01',
+    channelName: 'Canale Locale',
+    wsUrl: '',
+    statusUrl: ''
+  };
+
+  function getEffectiveUserId() {
+    if (isDiscord && session.userId) return session.userId;
+    if (session.userId) return session.userId;
+    const rawName = (localNameInp && localNameInp.value ? localNameInp.value.trim() : 'local').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    return 'local_' + (rawName || 'user');
+  }
+
+  function makeSafeRoomCode(raw) {
+    let clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (clean.length < 6) clean = ('DC' + clean + '000000').slice(0, 10);
+    if (clean.length > 20) clean = 'DC' + clean.slice(-18);
+    return clean;
+  }
+
+  function buildDiscordProxyWsUrl() {
+    const proto = (window.location.protocol === 'https:') ? 'wss:' : 'ws:';
+    const base = String(cfg.apiBase || '/discord-api').replace(/\/+$/, '');
+    return `${proto}//${window.location.host}${base}/ws`;
+  }
+
+  function buildDiscordProxyStatusUrl() {
+    const base = String(cfg.apiBase || '/discord-api').replace(/\/+$/, '');
+    return `${base}/status`;
+  }
+
+  function setStatus(txt, isErr) {
+    statusMsg.textContent = txt || '';
+    statusMsg.classList.toggle('err', !!isErr);
+  }
+
+  function applyRoomStatusToUI(data) {
+    const myUid = getEffectiveUserId();
+    const hasHost = !!(data && data.hasHost);
+    const graceActive = !!(data && data.graceActive);
+    const hostUid = (data && data.hostUserId) ? String(data.hostUserId) : '';
+    const hostName = (data && data.hostName) ? String(data.hostName) : 'Master';
+    const playersCount = Number(data && data.playersCount) || 0;
+    const spectatorsCount = Number(data && data.spectatorsCount) || 0;
+    const graceSec = Number(data && data.graceRemainingSec) || 0;
+
+    const isSameHost = !!(hostUid && myUid && hostUid === myUid);
+    const lockedByOther = (hasHost || graceActive) && !isSameHost && !!hostUid;
+
+    roomStatusBox.classList.remove('has-host', 'grace');
+    if (hasHost) {
+      roomStatusBox.classList.add('has-host');
+      const specTxt = spectatorsCount > 0 ? ` · 👁️ ${spectatorsCount} Spettatori` : '';
+      roomStatusTxt.textContent = `🟢 Master: ${hostName} · ⚔️ ${playersCount} Giocatori${specTxt}`;
+    } else if (graceActive) {
+      roomStatusBox.classList.add('grace');
+      roomStatusTxt.textContent = `⏳ Riconnessione Master ${hostName} (riservato ${graceSec}s)…`;
+    } else {
+      roomStatusTxt.textContent = '⚪ Nessun Master ancora connesso in questo canale';
+    }
+
+    if (!session.ready) return;
+
+    btnDm.classList.remove('dm', 'dm-rejoin');
+    if (lockedByOther) {
+      btnDm.classList.add('dm');
+      btnDm.disabled = true;
+      btnDmIco.textContent = '🔒';
+      btnDmLabel.textContent = 'Master già attivo';
+      btnDmSub.textContent = graceActive ? `Riservato a ${hostName} (${graceSec}s)` : `Occupato da ${hostName}`;
+    } else if ((hasHost || graceActive) && isSameHost) {
+      btnDm.classList.add('dm-rejoin');
+      btnDm.disabled = false;
+      btnDmIco.textContent = '🔄';
+      btnDmLabel.textContent = 'Rientra come Master';
+      btnDmSub.textContent = 'Riprendi il controllo del tavolo';
+    } else {
+      btnDm.classList.add('dm');
+      btnDm.disabled = false;
+      btnDmIco.textContent = '🛡️';
+      btnDmLabel.textContent = 'Entra come Master';
+      btnDmSub.textContent = 'Console DM + Host del canale';
+    }
+
+    btnPlayer.disabled = false;
+    btnPlayerSub.textContent = hasHost ? 'Scegli il tuo PG e gioca' : 'Attendi che il Master apra la stanza';
+
+    btnSpectator.disabled = !hasHost;
+    btnSpectatorSub.textContent = hasHost
+      ? 'Sola lettura · guarda mappa, dadi e chat senza toccare PG'
+      : 'Disponibile appena il Master avvia la stanza';
+  }
+
+  async function refreshRoomStatus() {
+    const roomKey = makeSafeRoomCode(isDiscord ? session.channelId : localChanInp.value);
+    let url = '';
+    if (isDiscord) {
+      url = `${session.statusUrl}?room=${encodeURIComponent(roomKey)}`;
+    } else {
+      const wsRaw = (localWsInp.value || cfg.localRelayWs || 'ws://127.0.0.1:8787/ws').trim();
+      const httpBase = wsRaw.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:').replace(/\/ws(\?.*)?$/i, '');
+      url = `${httpBase}/status?room=${encodeURIComponent(roomKey)}`;
+    }
+    try {
+      const r = await fetch(url, { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      applyRoomStatusToUI(data);
+    } catch (e) {
+      roomStatusBox.classList.remove('has-host', 'grace');
+      roomStatusTxt.textContent = isDiscord
+        ? '⚠️ Micro-server relay non raggiungibile (controlla URL Mapping)'
+        : '⚠️ Relay locale spento — avvia: node strumenti/discord-worker/local_relay.js';
+    }
+  }
+
+  function launchRole(role) {
+    const displayName = isDiscord ? session.displayName : (localNameInp.value.trim() || (role === 'spectator' ? 'Spettatore' : 'Giocatore'));
+    const roomKey = makeSafeRoomCode(isDiscord ? session.channelId : localChanInp.value);
+    const wsUrl = isDiscord ? session.wsUrl : (localWsInp.value.trim() || cfg.localRelayWs || 'ws://127.0.0.1:8787/ws');
+    const uid = getEffectiveUserId();
+
+    const page = (role === 'dm') ? 'index.html' : 'player.html';
+    const qs = new URLSearchParams({
+      vtt_transport: 'discord',
+      role: role,
+      room: roomKey,
+      name: displayName,
+      uid: uid,
+      ws: wsUrl,
+      chname: isDiscord ? session.channelName : (localChanInp.value.trim() || roomKey)
+    });
+
+    lobbyScreen.style.display = 'none';
+    frameWrap.style.display = 'block';
+    appIframe.src = `${page}?${qs.toString()}`;
+  }
+
+  btnDm.addEventListener('click', () => launchRole('dm'));
+  btnPlayer.addEventListener('click', () => launchRole('player'));
+  btnSpectator.addEventListener('click', () => launchRole('spectator'));
+  document.getElementById('btn-refresh-status').addEventListener('click', refreshRoomStatus);
+
+  // Apertura Privacy / Terms in modale in-page (evita blocchi popup dentro iframe Discord)
+  const legalModal = document.getElementById('legal-modal');
+  const legalTitle = document.getElementById('legal-modal-title');
+  const legalFrame = document.getElementById('legal-modal-frame');
+  function openLegalModal(url, title) {
+    if (!legalModal || !legalFrame) return;
+    legalTitle.textContent = title;
+    legalFrame.src = url;
+    legalModal.style.display = 'flex';
+  }
+  function closeLegalModal() {
+    if (!legalModal || !legalFrame) return;
+    legalModal.style.display = 'none';
+    legalFrame.src = 'about:blank';
+  }
+  document.getElementById('link-privacy')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    openLegalModal('privacy.html', 'Privacy Policy — Andr3a VTT 5e');
+  });
+  document.getElementById('link-terms')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    openLegalModal('terms.html', 'Terms of Service & SRD 5.2.1 (CC-BY-4.0)');
+  });
+  document.getElementById('btn-close-legal')?.addEventListener('click', closeLegalModal);
+  legalModal?.addEventListener('click', (e) => { if (e.target === legalModal) closeLegalModal(); });
+
+  btnBack.addEventListener('click', () => {
+    appIframe.src = 'about:blank';
+    frameWrap.style.display = 'none';
+    lobbyScreen.style.display = 'flex';
+    refreshRoomStatus();
+  });
+
+  window.addEventListener('message', (ev) => {
+    if (ev && ev.data && ev.data.type === 'VTT_RETURN_TO_LOBBY') {
+      appIframe.src = 'about:blank';
+      frameWrap.style.display = 'none';
+      lobbyScreen.style.display = 'flex';
+      refreshRoomStatus();
+    }
+  });
+
+  async function init() {
+    if (!isDiscord) {
+      envBadge.textContent = '🧪 Test Locale';
+      envBadge.classList.add('local');
+      localBox.style.display = 'flex';
+
+      const qName = urlParams.get('name');
+      const qRoom = urlParams.get('room');
+      const qWs = urlParams.get('ws');
+      const qUid = urlParams.get('uid');
+      if (qName) localNameInp.value = qName;
+      if (qRoom) localChanInp.value = qRoom;
+      if (qWs) localWsInp.value = qWs;
+      else if (cfg.localRelayWs) localWsInp.value = cfg.localRelayWs;
+      if (qUid) session.userId = qUid;
+
+      const syncLocalHeader = () => {
+        const n = localNameInp.value.trim() || 'Giocatore';
+        nameEl.textContent = n;
+        avatarEl.textContent = n.charAt(0).toUpperCase();
+        channelEl.textContent = `🔊 Canale: ${localChanInp.value.trim() || 'DISCORD-DEMO-01'}`;
+      };
+      localNameInp.addEventListener('input', () => { syncLocalHeader(); refreshRoomStatus(); });
+      localChanInp.addEventListener('input', () => { syncLocalHeader(); refreshRoomStatus(); });
+      syncLocalHeader();
+
+      session.ready = true;
+      btnDm.disabled = false;
+      btnPlayer.disabled = false;
+      setStatus('Modalità test locale pronta. Scegli il tuo ruolo!');
+      refreshRoomStatus();
+      return;
+    }
+
+    // Dentro Discord reale!
+    session.wsUrl = buildDiscordProxyWsUrl();
+    session.statusUrl = buildDiscordProxyStatusUrl();
+
+    if (!cfg.clientId) {
+      nameEl.textContent = 'Configurazione mancante';
+      channelEl.textContent = 'Inserisci clientId in discord/config.js';
+      setStatus('Apri discord/config.js e incolla il Client ID della tua app Discord (vedi docs/GUIDA_DISCORD_SETUP.md).', true);
+      return;
+    }
+
+    try {
+      setStatus('Collegamento a Discord…');
+      const sdk = new window.VTTDiscordSdk.DiscordSdkLite(cfg.clientId);
+      await sdk.ready();
+      setStatus('Autenticazione utente Discord…');
+      const info = await sdk.authorizeAndAuthenticate(cfg.apiBase);
+
+      session.userId = info.userId;
+      session.displayName = info.displayName;
+      session.avatarUrl = info.avatarUrl;
+      session.channelId = info.channelId;
+      session.channelName = info.channelName;
+
+      nameEl.textContent = info.displayName;
+      channelEl.textContent = `🔊 ${info.channelName}`;
+      if (info.avatarUrl) {
+        avatarEl.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = info.avatarUrl;
+        img.alt = info.displayName;
+        avatarEl.appendChild(img);
+      } else {
+        avatarEl.textContent = info.displayName.charAt(0).toUpperCase();
+      }
+
+      session.ready = true;
+      btnDm.disabled = false;
+      btnPlayer.disabled = false;
+      setStatus('Pronto! Scegli il tuo ruolo nel tavolo.');
+      refreshRoomStatus();
+    } catch (err) {
+      console.error('[Discord Activity] Errore avvio:', err);
+      setStatus('Errore connessione Discord: ' + (err && err.message ? err.message : String(err)), true);
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

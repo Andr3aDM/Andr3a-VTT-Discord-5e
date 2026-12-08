@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script>if (window.location.search.indexOf('frame_id=') !== -1 && window.location.search.indexOf('instance_id=') !== -1 && window.location.search.indexOf('vtt_transport=discord') === -1) { window.location.replace('discord.html' + window.location.search); }</script>
+    <title>DM Dashboard - VTT (Beta 1.5)</title>
+    <link rel="stylesheet" href="css/style.css?v=4">
+<style>
+        .section h3 { cursor: pointer; user-select: none; }
+        .section h3::after { content: ' ▼'; font-size: 12px; float: right; }
+        .section.collapsed h3::after { content: ' ▲'; }
+        .section.collapsed > *:not(h3) { display: none !important; }
+
+        /* Proposta C: Barra Strumenti Verticale + Sidebar dedicata al Token (nessuna modifica a css/style.css) */
+        #dm-tool-rail {
+            width: 46px;
+            flex-shrink: 0;
+            background: #19191b;
+            border-right: 1px solid #333;
+            padding: 8px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            z-index: 15;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        #dm-tool-rail::-webkit-scrollbar { width: 3px; }
+        #dm-tool-rail::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+        #dm-tool-rail .tool-btn,
+        #dm-tool-rail .rail-action-btn {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            border-radius: 6px;
+            border: 1px solid #3f3f44;
+            background: #2b2b2f;
+            color: #eee;
+            cursor: pointer;
+            flex-shrink: 0;
+            line-height: 1;
+            transition: background 0.14s, border-color 0.14s, transform 0.1s;
+        }
+        #dm-tool-rail .rail-action-btn {
+            height: 30px;
+            font-size: 14px;
+        }
+        #dm-tool-rail .tool-btn:hover,
+        #dm-tool-rail .rail-action-btn:hover {
+            background: #3d3d44;
+            border-color: #666;
+        }
+        #dm-tool-rail .tool-btn.active {
+            background: #0288d1;
+            border-color: #29b6f6;
+            box-shadow: 0 0 8px rgba(41, 182, 246, 0.45);
+        }
+        #dm-tool-rail .rail-sep {
+            width: 24px;
+            height: 1px;
+            background: #38383d;
+            margin: 2px 0;
+            flex-shrink: 0;
+        }
+        #dm-tool-rail .tool-txt {
+            display: none;
+        }
+        #dm-tool-rail.inline-mode {
+            width: 100%;
+            border-right: none;
+            background: #1c1c1f;
+            border: 1px solid #36363c;
+            border-radius: 6px;
+            padding: 6px;
+            margin-bottom: 6px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            align-items: stretch;
+            overflow: visible;
+        }
+        #dm-tool-rail.inline-mode .tool-btn,
+        #dm-tool-rail.inline-mode .rail-action-btn {
+            width: 100%;
+            height: 26px;
+            padding: 0 6px;
+            justify-content: flex-start;
+            gap: 5px;
+            font-size: 12px;
+        }
+        #dm-tool-rail.inline-mode .rail-action-btn {
+            height: 24px;
+            font-size: 11px;
+        }
+        #dm-tool-rail.inline-mode .tool-txt {
+            display: inline;
+            font-size: 10.5px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #dm-tool-rail.inline-mode .rail-sep,
+        #dm-tool-rail.inline-mode .rail-spacer {
+            display: none;
+        }
+        #selected-token-controls .tok-tabs-bar {
+            display: none;
+            gap: 3px;
+            margin-bottom: 7px;
+        }
+        #selected-token-controls.tok-tabbed .tok-tabs-bar {
+            display: flex;
+        }
+        #selected-token-controls .tok-tab-btn {
+            flex: 1;
+            padding: 4px 2px;
+            font-size: 10.5px;
+            font-weight: bold;
+            background: #202024;
+            color: #aaa;
+            border: 1px solid #444;
+            border-radius: 4px;
+            cursor: pointer;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+        #selected-token-controls .tok-tab-btn.active {
+            background: #3a2b4d;
+            color: #f3e5f5;
+            border-color: #ab47bc;
+        }
+        #selected-token-controls.tok-tabbed .tok-tab-pane {
+            display: none;
+        }
+        #selected-token-controls.tok-tabbed .tok-tab-pane.active {
+            display: block;
+        }
+        #selected-token-quick-name {
+            display: none;
+            font-size: 11px;
+            color: #81c784;
+            font-weight: bold;
+            max-width: 145px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #selected-token-controls.tok-tabbed #selected-token-quick-name {
+            display: inline;
+        }
+        #sidebar {
+            width: 326px;
+            padding: 9px 11px;
+        }
+        #sidebar::-webkit-scrollbar { width: 5px; }
+        #sidebar::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+        #btn-apply-hp-dmg, #btn-apply-hp-heal {
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1 !important;
+        }
+        #token-ac-box {
+            white-space: nowrap;
+        }
+        #sidebar h2 {
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.15;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        #sidebar h3 {
+            margin-top: 6px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            padding-bottom: 3px;
+        }
+        #sidebar .section {
+            margin-bottom: 8px;
+        }
+        #dm-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding-bottom: 7px;
+            margin-bottom: 7px;
+            border-bottom: 1px solid #383838;
+        }
+        #dm-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        #lang-toggle {
+            height: 24px;
+            padding: 0 6px;
+            background: #333;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 10.5px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <!-- Barra Verticale Strumenti Base (Core — commutabile tra Barra Icone e Griglia con Testo) -->
+    <div id="dm-tool-rail" aria-label="Strumenti Base">
+        <button class="tool-btn active" data-tool="move" data-tool-label="Muovi/Seleziona" title="Muovi/Seleziona (Tieni premuto per Ping)"><span>↖️</span><span class="tool-txt" data-i18n="Muovi">Muovi</span></button>
+        <button class="tool-btn" data-tool="select-lasso" data-tool-label="Seleziona (Lazo)" title="Seleziona (Lazo)"><span>⭕</span><span class="tool-txt" data-i18n="Lazo">Lazo</span></button>
+        <button class="tool-btn" data-tool="move-grid" data-tool-label="Allinea Griglia" title="Allinea Griglia"><span>⊞</span><span class="tool-txt" data-i18n="Griglia">Griglia</span></button>
+        <button class="tool-btn" data-tool="ruler" data-tool-label="Metro (ft/m)" title="Metro (ft/m)"><span>📏</span><span class="tool-txt" data-i18n="Metro">Metro</span></button>
+        <button id="btn-dm-drag-ruler" type="button" class="rail-action-btn" title="Righello al trascinamento (ON/OFF — oppure tieni Shift mentre trascini un token)"><span>👣</span><span class="tool-txt" data-i18n="Passi">Passi</span></button>
+        <button id="btn-dm-scene-mode" type="button" class="rail-action-btn" title="Modalità Scena / Teatro della Mente (ON/OFF)"><span>🎭</span><span class="tool-txt" data-i18n="Scena">Scena</span></button>
+        <div class="rail-sep"></div>
+        <button class="tool-btn" data-tool="draw-public" data-tool-label="Disegna (Tutti)" title="Disegna (Tutti)"><span>✏️</span><span class="tool-txt" data-i18n="Dis. Tutti">Dis. Tutti</span></button>
+        <button class="tool-btn" data-tool="draw-private" data-tool-label="Disegna (Solo DM)" title="Disegna (Solo DM)"><span>🔏</span><span class="tool-txt" data-i18n="Dis. DM">Dis. DM</span></button>
+        <button class="tool-btn" data-tool="fog-add" data-tool-label="Aggiungi Nebbia" title="Aggiungi Nebbia"><span>🌫️</span><span class="tool-txt" data-i18n="+ Nebbia">+ Nebbia</span></button>
+        <button class="tool-btn" data-tool="fog-erase" data-tool-label="Cancella Nebbia" title="Cancella Nebbia"><span>☀️</span><span class="tool-txt" data-i18n="- Nebbia">- Nebbia</span></button>
+        <div class="rail-sep"></div>
+        <button class="tool-btn" data-tool="note" data-tool-label="Pin Segreto (DM)" title="Pin Segreto (DM)"><span>📌</span><span class="tool-txt" data-i18n="Pin DM">Pin DM</span></button>
+        <button class="tool-btn" data-tool="laser" data-tool-label="Puntatore Laser" title="Puntatore Laser"><span>🔴</span><span class="tool-txt" data-i18n="Laser">Laser</span></button>
+
+        <div class="rail-sep"></div>
+        <button id="btn-undo" class="rail-action-btn" style="background: #262b33; border-color: #607d8b;" title="Annulla (Ctrl+Z)" disabled><span>↶</span><span class="tool-txt" data-i18n="Annulla azione">Annulla azione</span></button>
+        <button id="btn-redo" class="rail-action-btn" style="background: #262b33; border-color: #607d8b;" title="Ripristina (Ctrl+Y)" disabled><span>↷</span><span class="tool-txt" data-i18n="Ripristina">Ripristina</span></button>
+        <div class="rail-spacer" style="flex: 1; min-height: 6px;"></div>
+        <div class="rail-sep"></div>
+
+        <button id="btn-reset-fog" class="rail-action-btn" style="background: #232730; border-color: #455a64;" title="Copri tutto di Nebbia"><span>☁️</span><span class="tool-txt" data-i18n="Copri Nebbia">Copri Nebbia</span></button>
+        <button id="btn-remove-fog" class="rail-action-btn" style="background: #332919; border-color: #8d6e63;" title="Rimuovi tutta la Nebbia"><span>🌤️</span><span class="tool-txt" data-i18n="Via Nebbia">Via Nebbia</span></button>
+        <button id="btn-clear-drawings-pub" class="rail-action-btn" style="background: #1a2d33; border-color: #00838f;" title="Pulisci Dis. (Pub)"><span>🧹</span><span class="tool-txt" data-i18n="Pulisci Pub">Pulisci Pub</span></button>
+        <button id="btn-clear-drawings-priv" class="rail-action-btn" style="background: #2c1b30; border-color: #7b1fa2;" title="Pulisci Dis. (DM)"><span>🧽</span><span class="tool-txt" data-i18n="Pulisci DM">Pulisci DM</span></button>
+    </div>
+
+    <div id="sidebar">
+        <div id="dm-header-bar">
+            <h2 title="Andr3a VTT — DM Console">Andr3a VTT <span style="font-size: 9.5px; background: #263238; color: #4dd0e1; border: 1px solid #00acc1; padding: 1px 5px; border-radius: 8px; font-weight: bold;">1.5</span></h2>
+            <div id="dm-header-actions">
+                <button id="lang-toggle" type="button" title="Lingua: Italiano (Clicca per Inglese)">🇮🇹 IT</button>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 6px;">
+            <button id="btn-toggle-tracker" style="width: 100%; background: #ffcc00; color: black; font-weight: bold; padding: 6px; cursor: pointer; border-radius: 4px; border: none; font-size: 12.5px;">⚔️ Tracker Iniziativa</button>
+        </div>
+
+        <div id="active-tool-bar" style="display:flex; align-items:center; justify-content:space-between; gap:4px; background:#1c1c1e; border:1px solid #35353a; border-radius:4px; padding:3px 5px; margin-bottom:6px; font-size:11px;" title="Tieni premuto sulla mappa per Ping">
+            <span style="color:#aaa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0;">🛠️ <strong id="active-tool-name" style="color:#4fc3f7;" data-i18n="Muovi/Seleziona">Muovi/Seleziona</strong></span>
+            <div style="display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
+                <button id="btn-toggle-inline-tools" type="button" style="display:none; align-items:center; justify-content:center; padding:2px 6px; height:22px; background:#2c2538; color:#e1bee7; border:1px solid #7b1fa2; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer; white-space:nowrap; line-height:1;" title="Arrotola o srotola la griglia degli strumenti">▴ Riduci</button>
+                <select id="dm-tools-layout-select" style="width:auto; margin:0; padding:2px 4px; height:22px; background:#26262a; color:#ddd; border:1px solid #4a4a52; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer; outline:none;" title="Scegli stile della barra strumenti (Barra Icone o Con Testo)">
+                    <option value="rail" data-i18n="📐 Barra Icone">📐 Barra Icone</option>
+                    <option value="inline" data-i18n="📋 Con Testo">📋 Con Testo</option>
+                </select>
+            </div>
+        </div>
+        <div id="dm-inline-tools-slot"></div>
+
+        <div id="fog-brush-controls" style="display:none; margin-bottom:6px; padding: 8px; background: #2d2d30; border: 1px solid #455a64; border-radius: 5px;">
+            <h4 style="margin: 0 0 5px 0; font-size: 12px; color: #90caf9;">Impostazioni Nebbia</h4>
+            <div style="display:flex; gap:5px;">
+                <select id="fog-brush-shape" style="flex:1; padding: 4px; font-size: 11.5px;" title="Forma pennello">
+                    <option value="circle">Cerchio</option>
+                    <option value="square">Quadrato</option>
+                </select>
+                <input type="number" id="fog-brush-size" value="150" step="10" style="flex:1; padding: 4px; font-size: 11.5px;" title="Dimensione Pennello (px)">
+            </div>
+        </div>
+        <div id="grid-align-controls" style="display:none; margin-bottom:6px; padding: 7px 9px; background: rgba(30, 30, 30, 0.95); border: 1.5px solid #ffcc00; border-radius: 6px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 11.5px; cursor: pointer; color: #ffcc00; font-weight: bold; user-select: none;">
+                <input type="checkbox" id="grid-anchor-objects" checked style="cursor: pointer; width: 15px; height: 15px; margin: 0; accent-color: #ffcc00;">
+                <span>⚓ Ancora Oggetti alla Griglia</span>
+            </label>
+            <div style="font-size: 10px; color: #aaa; margin-top: 3px; line-height: 1.3;">
+                Se attivo, muove e scala simultaneamente token, aure, AoE e pin con la griglia.
+            </div>
+        </div>
+
+
+
+
+
+        <div class="section">
+            <h3 id="tokens-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                <span data-i18n="Tokens">Tokens</span>
+                <select id="dm-token-view-select" style="width: auto; margin: 0 4px 0 auto; padding: 1px 5px; height: 21px; background: #1c1c1f; color: #ffca28; border: 1px solid #6b5320; border-radius: 4px; font-size: 10px; font-weight: bold; cursor: pointer; outline: none;" title="Scegli come mostrare le opzioni del token: 3 schede compatte oppure tutto in pagina unica">
+                    <option value="full" data-i18n="📄 Pagina Unica">📄 Pagina Unica</option>
+                    <option value="tabs" data-i18n="📑 Schede (Tab)">📑 Schede (Tab)</option>
+                </select>
+            </h3>
+            <div id="no-token-selected-msg" style="color: #888; font-size: 11.5px; font-style: italic; padding: 4px 2px;">
+                Seleziona un token sulla mappa per modificarlo.
+            </div>
+            <div id="selected-token-controls" style="display: none; margin-top: 4px; padding: 8px 10px; background: #2a2a2a; border-radius: 6px; border: 1px solid #444;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px; gap: 6px;">
+                    <h4 id="selected-token-title" style="margin: 0; font-size: 13px; color: #ffca28; display:flex; align-items:center; gap:5px; white-space:nowrap;">🎯 Token Selezionato</h4>
+                    <span id="selected-token-quick-name"></span>
+                </div>
+
+                <!-- Sotto-tab compatti (visibili solo in modalità 📋 Con Testo per restare a 0 scroll) -->
+                <div class="tok-tabs-bar" id="selected-token-tabs-bar">
+                    <button type="button" class="tok-tab-btn active" data-tok-tab="combat"><span data-i18n="⚔️ Combat">⚔️ Combat</span></button>
+                    <button type="button" class="tok-tab-btn" data-tok-tab="effects"><span data-i18n="✨ Auree/Stati">✨ Auree/Stati</span></button>
+                    <button type="button" class="tok-tab-btn" data-tok-tab="info"><span data-i18n="⚙️ Dettagli">⚙️ Dettagli</span></button>
+                </div>
+
+                <div class="tok-tab-pane" data-tok-pane="info">
+                <!-- Riga 1: Nome & Visibilità Targhetta -->
+                <div style="display: flex; gap: 5px; margin-bottom: 6px;">
+                    <input type="text" id="token-name-edit" placeholder="Nome (es. Goblin 1)" style="flex: 1.8; min-width: 0; padding: 4px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 12px;" title="Nome visualizzato nella targhetta">
+                    <select id="token-name-visibility" style="flex: 1.2; min-width: 0; padding: 4px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px;" title="Visibilità Targhetta Nome">
+                        <option value="all">Nome: A tutti</option>
+                        <option value="dm">Nome: Solo DM</option>
+                        <option value="hidden">Nome: Spento</option>
+                    </select>
+                </div>
+
+                <!-- Riga 2: Taglia & Giocatore (50% / 50%) -->
+                <div style="display: flex; gap: 5px; margin-bottom: 5px;">
+                    <select id="token-edit-size" style="flex:1; min-width: 0; padding: 4px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px;" title="Modifica Taglia">
+                        <option value="1">Taglia: Media (1x1)</option>
+                        <option value="2">Taglia: Grande (2x2)</option>
+                        <option value="3">Taglia: Enorme (3x3)</option>
+                        <option value="4">Taglia: Mastod. (4x4)</option>
+                    </select>
+                    <select id="token-owner" style="flex:1; min-width: 0; padding: 4px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px;" title="Assegna il controllo a uno o più giocatori">
+                        <option value="">➕ Assegna Player...</option>
+                    </select>
+                </div>
+                <div id="token-owners-chips" style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; min-height: 18px; align-items: center;"></div>
+
+                <!-- Riga 2B: Cartella Token & Salva in Libreria -->
+                <div style="display: flex; gap: 5px; margin-bottom: 5px; align-items: center;">
+                    <select id="token-edit-category" style="flex: 1.3; min-width: 0; padding: 4px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px;" title="Assegna cartella nella Libreria Token">
+                        <option value="mostri">📁 Cartella: Mostri</option>
+                        <option value="png">📁 Cartella: PNG</option>
+                        <option value="personaggi">📁 Cartella: Personaggi</option>
+                        <option value="vari">📁 Cartella: Vari</option>
+                        <option value="evocazioni">✨ Cartella: Evocazioni</option>
+                    </select>
+                    <button id="btn-save-token-to-lib" type="button" style="flex: 1; padding: 4px 5px; font-size: 10.5px; white-space: nowrap; background: #37474f; color: #80cbc4; border: 1px solid #00897b; border-radius: 3px; cursor: pointer; font-weight: bold;" title="Salva questo token nella Libreria permanente sotto la cartella scelta">💾 In Libreria</button>
+                </div>
+
+                <!-- Riga 2C: Durata Token / Evocazione in Round (Default: Permanente) -->
+                <div style="display: flex; gap: 5px; margin-bottom: 6px; align-items: center; justify-content: space-between; background: #222; padding: 3px 6px; border-radius: 4px; border: 1px solid #3a3a3a;" title="Durata del Token/Evocazione in round. Al termine dei round il token scompare automaticamente (lascia vuoto o 0 per permanente)">
+                    <label for="token-duration" style="font-size: 11px; font-weight: bold; color: #b388ff; display: flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer;">
+                        <span>⏳ Durata Token:</span>
+                    </label>
+                    <div style="display: flex; align-items: center; gap: 4px;">
+                        <input type="number" id="token-duration" min="0" placeholder="∞" style="width: 46px; padding: 2px 3px; background: #161616; color: #fff; border: 1px solid #5a4b7c; border-radius: 3px; font-size: 11.5px; text-align: center; font-weight: bold;" title="Round rimanenti prima che il token/evocazione svanisca (vuoto o 0 = Permanente)">
+                        <span style="font-size: 10px; color: #aaa;">rnd (∞ = Perm.)</span>
+                    </div>
+                </div>
+                </div><!-- /tok-tab-pane info -->
+
+                <div class="tok-tab-pane active" data-tok-pane="combat">
+                <!-- Riga 3: 5 Azioni Rapide Token (Duplica, Visibilità, Iniziativa, Elimina Mappa, Elimina Campagna) -->
+                <div style="display: flex; gap: 3px; margin-bottom: 8px; width: 100%; box-sizing: border-box;">
+                    <button id="btn-duplicate-token" style="flex: 1; min-width: 0; padding: 5px 1px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #00897b; color: white; font-weight: bold; border-radius: 3px; border: none; cursor: pointer;" title="Duplica Token (Ctrl+D)">📋 Duplica</button>
+                    <button id="btn-toggle-visibility" style="flex: 0.95; min-width: 0; padding: 5px 1px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; background: #3a3a3a; color: white; border: 1px solid #555; border-radius: 3px;" title="Mostra/Nascondi ai Giocatori">👁️ Visib.</button>
+                    <button id="btn-add-to-init" style="flex: 1; min-width: 0; padding: 5px 1px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #e65100; color: white; font-weight: bold; border-radius: 3px; border: none; cursor: pointer;" title="Aggiungi al Tracker di Iniziativa">⚔️ + Iniz.</button>
+                    <button id="btn-delete-token" style="flex: 0.9; min-width: 0; padding: 5px 1px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #c62828; color: white; border-radius: 3px; border: none; cursor: pointer;" title="Rimuovi Token dalla Mappa attuale">🗑️ Mappa</button>
+                    <button id="btn-delete-from-campaign" style="flex: 1.15; min-width: 0; padding: 5px 1px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #880e4f; color: white; border-radius: 3px; border: none; cursor: pointer;" title="Rimuovi definitivamente questo token dal Roster salvato della Campagna">🗑️ Campagna</button>
+                </div>
+                
+                <!-- Riga 4: Punti Ferita (HP) Header + Checkbox -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin: 6px 0 4px 0; border-top: 1px solid #444; padding-top: 5px;">
+                    <span id="token-hp-header-label" style="font-size: 11px; font-weight: bold; color: #ef5350;">❤️ Punti Ferita</span>
+                    <label style="font-size: 11px; display:flex; align-items:center; gap:4px; cursor:pointer; color:#bbb;" title="Mostra barra/alone di salute ai giocatori">
+                        <input type="checkbox" id="token-hp-visible" checked>
+                        <span>Visibile a giocatori</span>
+                    </label>
+                </div>
+                <!-- Riga 4B: Controlli HP unificati in una riga (Core default 5e) -->
+                <div id="token-hp-controls-default" style="display: flex; gap: 4px; margin-bottom: 5px; align-items:center;">
+                    <input type="number" id="token-hp-current" placeholder="Att" style="width: 44px; padding: 3px 2px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 12px; text-align: center;" title="HP Attuali">
+                    <span style="font-weight:bold; color: #888;">/</span>
+                    <input type="number" id="token-hp-max" placeholder="Max" style="width: 44px; padding: 3px 2px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 12px; text-align: center;" title="HP Massimi (0=Off)">
+                    <span style="color:#555; margin: 0 1px;">|</span>
+                    <input type="number" id="token-hp-mod" placeholder="± Danno" style="flex:1; min-width: 40px; padding: 3px 4px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px;" title="Valore Danno (-) o Cura (+)">
+                    <button id="btn-apply-hp-dmg" style="width: 25px; height: 25px; background:#c62828; color:white; font-weight:bold; border:none; border-radius:3px; cursor:pointer;" title="Applica Danno">-</button>
+                    <button id="btn-apply-hp-heal" style="width: 25px; height: 25px; background:#2e7d32; color:white; font-weight:bold; border:none; border-radius:3px; cursor:pointer;" title="Applica Cura">+</button>
+                </div>
+                <div id="token-hp-controls-custom" style="display: none; margin-bottom: 5px;"></div>
+
+                <!-- Riga 4B-bis: PV Temporanei & Stile Barra -->
+                <div style="display: flex; gap: 6px; margin-bottom: 6px; align-items: center; justify-content: space-between;">
+                    <div id="token-temp-hp-box" style="display: flex; align-items: center; gap: 4px;" title="Punti Ferita Temporanei (indicatore blu; assorbono i danni prima dei PV normali)">
+                        <span style="font-size: 11px; font-weight: bold; color: #29b6f6; white-space: nowrap;">💙 PV Temp:</span>
+                        <input type="number" id="token-hp-temp" placeholder="0" min="0" style="width: 46px; padding: 3px 2px; background: #1c1c1c; color: #29b6f6; font-weight: bold; border: 1px solid #0288d1; border-radius: 3px; font-size: 12px; text-align: center;" title="PV Temporanei">
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 4px; flex: 1; justify-content: flex-end;" title="Stile visualizzazione salute (Barra, Aura o Entrambi)">
+                        <span style="font-size: 10.5px; color: #aaa; white-space: nowrap;">Stile:</span>
+                        <select id="token-hp-style-quick" style="background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; padding: 2px 4px; font-size: 11px;">
+                            <option value="bar">Barra</option>
+                            <option value="aura">Aura</option>
+                            <option value="both">Entrambi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Riga 4C: CA, Scheda Mostro e Scheda PG -->
+                <div style="display: flex; gap: 4px; margin-bottom: 6px; align-items: center;">
+                    <div id="token-ac-box" style="display: flex; align-items: center; gap: 2px; flex: 0.75;" title="Classe Armatura (CA)">
+                        <span style="font-size: 11px; font-weight: bold; color: #4fc3f7;">🛡️ CA:</span>
+                        <input type="number" id="token-ac" placeholder="CA" min="0" style="width: 38px; padding: 3px 2px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 12px; text-align: center;">
+                    </div>
+                    <button id="btn-open-statblock" type="button" style="flex: 1.1; padding: 4px 4px; font-size: 10.5px; font-weight: bold; background: #0277bd; color: white; border: none; border-radius: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; justify-content: center; gap: 3px;" title="Apri o Assegna Scheda Statistiche Mostro">
+                        <span>📜 Mostro</span>
+                    </button>
+                    <button id="btn-open-pcsheet" type="button" style="flex: 1.1; padding: 4px 4px; font-size: 10.5px; font-weight: bold; background: #6a1b9a; color: #ffd54f; border: 1px solid #ab47bc; border-radius: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; justify-content: center; gap: 3px;" title="Apri o Importa Scheda Personaggio (PG)">
+                        <span>🧙 Scheda PG</span>
+                    </button>
+                </div>
+                </div><!-- /tok-tab-pane combat -->
+
+                <div class="tok-tab-pane" data-tok-pane="effects">
+                <!-- Riga 5: Aura Mobile Compatta -->
+                <div style="display: flex; gap: 5px; margin-bottom: 3px; align-items:center; border-top: 1px solid #444; padding-top: 5px;">
+                    <label style="display:flex; align-items:center; gap:4px; font-size:11px; font-weight:bold; color: #ffee58; cursor:pointer; white-space:nowrap;" title="Attiva/Disattiva Aura">
+                        <input type="checkbox" id="token-aura-active">
+                        <span>✨ Aura:</span>
+                    </label>
+                    <input type="number" id="token-aura-size" value="20" step="5" min="0" style="width: 46px; padding: 3px 2px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px; text-align: center;" title="Raggio Aura">
+                    <select id="token-aura-unit" style="padding: 3px 2px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px;">
+                        <option value="ft">ft</option>
+                        <option value="m">m</option>
+                    </select>
+                    <input type="color" id="token-aura-color" value="#ffff00" style="width: 28px; height: 24px; border: none; border-radius: 3px; cursor: pointer; background: transparent; padding: 0;" title="Colore Aura">
+                </div>
+                <div style="display: flex; gap: 5px; margin-bottom: 6px; align-items:center; justify-content: space-between;">
+                    <div style="display: flex; gap: 4px; align-items: center;">
+                        <label style="font-size: 10.5px; color: #ffee58; display:flex; align-items:center; gap:3px; white-space:nowrap;" title="Durata Aura in round (lascia vuoto per permanente)">
+                            ⏳ Durata:
+                        </label>
+                        <input type="number" id="token-aura-duration" min="0" placeholder="∞" style="width: 38px; padding: 2px 2px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px; text-align: center;" title="Round rimanenti (0 o vuoto = infinito)">
+                        <span style="font-size: 10px; color: #888;">rnd</span>
+                    </div>
+                    <label style="display:flex; align-items:center; gap:4px; font-size:10.5px; color:#ffee58; cursor:pointer;" title="Evidenzia token all'interno dell'aura">
+                        <input type="checkbox" id="token-aura-highlight" checked style="cursor:pointer;">
+                        <span data-i18n="Evidenzia token nell'area">🎯 Evidenzia</span>
+                    </label>
+                </div>
+
+                <!-- Riga 6: Stato / Condizione -->
+                <div style="border-top: 1px solid #444; padding-top: 5px;">
+                    <div style="display: flex; gap: 4px; margin-bottom: 4px; align-items:center;">
+                        <select id="token-condition-type" style="flex:1; min-width:0; padding: 3px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px;" title="Seleziona Condizione">
+                            <option value="Accecato,Blinded">Accecato / Blinded</option>
+                            <option value="Affascinato,Charmed">Affascinato / Charmed</option>
+                            <option value="Afferrato,Grappled">Afferrato / Grappled</option>
+                            <option value="Assordato,Deafened">Assordato / Deafened</option>
+                            <option value="Avvelenato,Poisoned">Avvelenato / Poisoned</option>
+                            <option value="Inabile,Incapacitated">Inabile / Incapacitated</option>
+                            <option value="Invisibile,Invisible">Invisibile / Invisible</option>
+                            <option value="Paralizzato,Paralyzed">Paralizzato / Paralyzed</option>
+                            <option value="Pietrificato,Petrified">Pietrificato / Petrified</option>
+                            <option value="Privo di sensi,Unconscious">Privo di sensi / Unconscious</option>
+                            <option value="Prono,Prone">Prono / Prone</option>
+                            <option value="Spaventato,Frightened">Spaventato / Frightened</option>
+                            <option value="Stordito,Stunned">Stordito / Stunned</option>
+                            <option value="Trattenuto,Restrained">Trattenuto / Restrained</option>
+                            <option value="Sfinimento,Exhaustion">Sfinimento / Exhaustion</option>
+                        </select>
+                        <select id="token-condition-lang" style="width: 40px; padding: 3px 1px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px;" title="Lingua tag">
+                            <option value="it">IT</option>
+                            <option value="en">EN</option>
+                        </select>
+                        <input type="color" id="token-condition-color" value="#ff0000" style="width: 25px; height: 24px; border:none; border-radius: 3px; cursor: pointer; background: transparent; padding: 0;" title="Colore Condizione">
+                    </div>
+                    <div style="display: flex; gap: 5px; margin-bottom: 5px; align-items:center; justify-content: space-between;">
+                        <div style="display: flex; gap: 4px; align-items: center;" title="Durata Condizione in round (lascia vuoto o 0 per permanente)">
+                            <label for="token-condition-duration" style="font-size: 10.5px; color: #00bcd4; display:flex; align-items:center; gap:3px; white-space:nowrap;">
+                                ⏳ Durata:
+                            </label>
+                            <input type="number" id="token-condition-duration" min="0" placeholder="∞" style="width: 40px; padding: 2px 3px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px; text-align: center;" title="Round di durata della condizione (0 o vuoto = permanente)">
+                            <span style="font-size: 10px; color: #888;">rnd</span>
+                        </div>
+                        <button id="btn-add-condition" class="action-btn" style="flex: 1; max-width: 115px; padding: 3px 8px; font-size: 11px; font-weight: bold; background: #00bcd4; color: white; border: none; border-radius: 3px; cursor: pointer;" title="Aggiungi Condizione">+ Aggiungi</button>
+                    </div>
+                    <div id="active-conditions-list" style="display:flex; flex-direction:column; gap:2px; max-height:75px; overflow-y:auto;">
+                    </div>
+                </div>
+
+                <!-- Riga 6B: Quota / Volo e Direzione (Facing) opzionali -->
+                <div id="token-marks-controls" style="border-top: 1px solid #444; padding-top: 5px; margin-top: 5px; display: flex; flex-direction: column; gap: 4px;">
+                    <div style="display: flex; gap: 3px; align-items: center;">
+                        <span style="font-size: 11px; font-weight: bold; color: #38bdf8; white-space: nowrap; min-width: 56px;">🪽 Quota:</span>
+                        <button id="btn-token-elev-minus" type="button" style="width: 22px; height: 22px; padding: 0; background: #2c2c2c; color: #e2e8f0; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; flex-shrink: 0;" title="Diminuisci quota">−</button>
+                        <input type="number" id="token-elevation" step="5" placeholder="0" style="width: 50px; height: 22px; padding: 2px 3px; background: #1c1c1c; color: #e0f2fe; border: 1px solid #555; border-radius: 3px; font-size: 11.5px; text-align: center; font-weight: bold; box-sizing: border-box;" title="Quota / Altitudine del token (0 o vuoto = a terra)">
+                        <button id="btn-token-elev-plus" type="button" style="width: 22px; height: 22px; padding: 0; background: #2c2c2c; color: #e2e8f0; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; flex-shrink: 0;" title="Aumenta quota">+</button>
+                        <select id="token-elev-unit" style="height: 22px; padding: 1px 2px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px; cursor: pointer; width: auto; flex-shrink: 0;" title="Unità di misura della quota">
+                            <option value="ft">ft</option>
+                            <option value="m">m</option>
+                        </select>
+                        <button id="btn-token-elev-clear" type="button" style="width: 22px; height: 22px; padding: 0; background: #2a2222; color: #fca5a5; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-size: 11px; flex-shrink: 0; margin-left: auto;" title="Azzera quota (a terra)">✕</button>
+                    </div>
+                    <div style="display: flex; gap: 3px; align-items: center;">
+                        <span style="font-size: 11px; font-weight: bold; color: #fbbf24; white-space: nowrap; min-width: 56px;">🧭 Dir.:</span>
+                        <select id="token-facing" style="flex: 1; min-width: 0; height: 22px; padding: 1px 4px; background: #1c1c1c; color: #fef08a; border: 1px solid #555; border-radius: 3px; font-size: 11px; cursor: pointer;" title="Direzione verso cui guarda il token (opzionale)">
+                            <option value="">— Nessuna</option>
+                            <option value="N">↑ N</option>
+                            <option value="NE">↗ NE</option>
+                            <option value="E">→ E</option>
+                            <option value="SE">↘ SE</option>
+                            <option value="S">↓ S</option>
+                            <option value="SW">↙ SW</option>
+                            <option value="W">← W</option>
+                            <option value="NW">↖ NW</option>
+                        </select>
+                        <button id="btn-token-facing-left" type="button" style="width: 22px; height: 22px; padding: 0; background: #2c2c2c; color: #fef08a; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-size: 12px; flex-shrink: 0;" title="Ruota -45°">↺</button>
+                        <button id="btn-token-facing-right" type="button" style="width: 22px; height: 22px; padding: 0; background: #2c2c2c; color: #fef08a; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-size: 12px; flex-shrink: 0;" title="Ruota +45°">↻</button>
+                        <button id="btn-token-facing-clear" type="button" style="width: 22px; height: 22px; padding: 0; background: #2a2222; color: #fca5a5; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-size: 11px; flex-shrink: 0;" title="Rimuovi direzione">✕</button>
+                    </div>
+                </div>
+                </div><!-- /tok-tab-pane effects -->
+
+                <!-- Riga 7: Parcheggio rapido nell'Area Segreta (Solo DM) -->
+                <div style="border-top: 1px solid #444; padding-top: 6px; margin-top: 6px; display: flex; gap: 4px; align-items: stretch;">
+                    <button id="btn-stash-selected-tokens" type="button" style="flex: 1; padding: 5px 6px; font-size: 10.5px; font-weight: bold; background: #311b47; color: #e1bee7; border: 1px solid #8e24aa; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;" title="Sposta i token selezionati nell'Area Segreta (visibile solo al DM)">
+                        <span data-i18n="🕵️ Area Segreta">🕵️ Area Segreta</span>
+                    </button>
+                    <select id="stash-secret-scope" style="width: 96px; padding: 4px 5px; font-size: 10.5px; font-weight: bold; background: #1e132b; color: #e1bee7; border: 1px solid #8e24aa; border-radius: 4px; cursor: pointer; outline: none;" title="Destinazione nell'Area Segreta: Questa Mappa o Campagna">
+                        <option value="map" data-i18n="🗺️ Mappa">🗺️ Mappa</option>
+                        <option value="campaign" data-i18n="🌍 Campagna">🌍 Campagna</option>
+                    </select>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="selected-note-controls" style="display: none; padding: 10px; background: #333; border-radius: 5px; margin-top: 10px;">
+            <h4 style="margin: 0 0 5px 0; color: #ffcc00;">Pin Segreto</h4>
+            <input type="text" id="note-title" placeholder="Titolo (es. Trappola)" style="width:100%; margin-bottom:5px;">
+            <textarea id="note-text" placeholder="Descrizione..." style="width:100%; height:80px; resize:vertical; margin-bottom:5px;"></textarea>
+            <div style="display: flex; gap: 5px;">
+                <button id="btn-delete-note" style="background-color: #d32f2f; flex:1;">Elimina Pin</button>
+            </div>
+        </div>
+        <details id="vtt-credits" style="font-size: 10.5px; color: #9e9e9e; line-height: 1.4; text-align: left; margin-top: 6px;">
+            <summary style="cursor: pointer; color: #bdbdbd;"><span>ℹ️ Crediti e licenze</span></summary>
+            <p style="margin: 6px 0;"><span>Progetto amatoriale indipendente e non ufficiale, compatibile con la quinta edizione. Non è affiliato, sponsorizzato né approvato dagli editori dei giochi citati.</span></p>
+            <p style="margin: 6px 0;" lang="en">This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener" style="color:#4dd0e1;">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener" style="color:#4dd0e1;">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
+            <p style="margin: 6px 0;"><span>Le descrizioni degli incantesimi integrate sono riassunti e traduzioni di quel materiale, fatti dagli autori di questo progetto.</span></p>
+            <p style="margin: 6px 0;"><span>Schede, mostri, mappe e immagini che importi restano nel tuo browser: sei responsabile dei diritti sul materiale che carichi.</span></p>
+        </details>
+    </div>
+    
+    <div id="main-canvas-container"></div>
+
+    <!-- Floating Initiative Tracker per DM -->
+    
+    <!-- DM Handout Window -->
+    <div id="dm-handout-window" style="display:none; position: absolute; top: 100px; left: calc(50% - 280px); width: 560px; min-width: 440px; height: 500px; background: #222; border: 2px solid #2196f3; border-radius: 8px; z-index: 1100; flex-direction: column; box-shadow: 0 8px 16px rgba(0,0,0,0.8); resize: both; overflow: hidden;">
+        <div id="dm-handout-header" style="background: #333; padding: 7px 10px; cursor: move; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; border-bottom: 1px solid #555; user-select: none;">
+            <strong style="color: #2196f3; font-size: 13px; white-space: nowrap;">Immagine Condivisa</strong>
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
+                <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; color:#90caf9; cursor:pointer; font-weight:bold; user-select:none; white-space:nowrap; margin:0;" title="Se attivo, i movimenti e ridimensionamenti del Master vengono replicati sui giocatori. Se disattivato, i giocatori muovono e ridimensionano l'immagine liberamente.">
+                    <input type="checkbox" id="dm-handout-sync-checkbox" style="width: auto; margin: 0;">
+                    <span data-i18n="Comanda Posizione">Comanda Posizione</span>
+                </label>
+                <select id="dm-handout-target" title="Destinatario immagine condivisa" style="background: #141414; color: #e2e8f0; border: 1px solid #555; border-radius: 4px; padding: 3px 6px; font-size: 11px; max-width: 135px; cursor: pointer; margin: 0; width: auto; flex-shrink: 0;">
+                    <option value="all">👥 Tutti</option>
+                </select>
+                <button id="btn-dm-handout-transmit" style="background: #4caf50; color: white; border: none; border-radius: 4px; padding: 4px 9px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; width: auto; flex-shrink: 0;">Trasmetti</button>
+                <button id="btn-dm-handout-close-all" style="background: #d32f2f; color: white; border: none; border-radius: 4px; padding: 4px 9px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; width: auto; flex-shrink: 0;">Chiudi per Tutti</button>
+                <button id="btn-dm-handout-close-self" style="background: transparent; color: #ddd; border: none; font-size: 15px; cursor: pointer; padding: 0 4px; width: auto; flex-shrink: 0;">X</button>
+            </div>
+        </div>
+        <div style="flex: 1; padding: 10px; overflow: auto; display: flex; justify-content: center; align-items: center; background: #111;">
+            <img id="dm-handout-image" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+        </div>
+    </div>
+
+    <!-- DM Monster Statblock & Compendium Window -->
+    <div id="dm-statblock-window" style="display:none; position: absolute; top: 50px; left: calc(50% - 240px); width: 480px; max-height: 85vh; background: #1c1c1c; border: 2px solid #b71c1c; border-radius: 8px; z-index: 1100; flex-direction: column; box-shadow: 0 8px 24px rgba(0,0,0,0.85); resize: both; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+        <div id="dm-statblock-header" style="background: #2a1b1b; padding: 8px 12px; cursor: move; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #b71c1c; user-select: none;">
+            <strong style="color: #ef5350; font-size: 13px; display:flex; align-items:center; gap: 6px;">
+                <span>📜</span> <span>Scheda Mostro / Creatura</span>
+            </strong>
+            <div style="display:flex; align-items:center; gap: 6px;">
+                <button id="btn-statblock-json-import" style="background: #00695c; color: #fff; border: 1px solid #26a69a; padding: 3px 9px; font-size: 11px; font-weight: bold; border-radius: 4px; cursor: pointer;" title="Incolla JSON o Testo Scheda Creatura/PNG">📥 Incolla JSON / Testo</button>
+                <button id="btn-close-statblock" style="background: transparent; color: #bbb; border: none; font-size: 16px; cursor: pointer; padding: 0 4px;" title="Chiudi">✕</button>
+            </div>
+        </div>
+
+        <!-- Area contenuto scheda (Scrollabile) -->
+        <div id="statblock-content" style="flex: 1; overflow-y: auto; padding: 12px; background: #181818; color: #ddd; font-size: 12px;">
+            <!-- Placeholder iniziale se nessun mostro selezionato -->
+            <div id="statblock-placeholder" style="text-align: center; color: #999; padding: 40px 14px; line-height: 1.5;">
+                Usa <b>📥 Incolla JSON / Testo</b> in alto per importare la scheda di un mostro o PNG, oppure seleziona un token che ha già una scheda associata.
+            </div>
+            <!-- Dettaglio vero e proprio -->
+            <div id="statblock-details" style="display: none;"></div>
+        </div>
+
+        <!-- Barra Azioni Inferiore -->
+        <div id="statblock-footer" style="padding: 8px 10px; background: #222; border-top: 1px solid #333; display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 0 2px; flex-wrap: wrap; gap: 6px;">
+                <label style="color: #aaa; display: flex; align-items: center; gap: 5px; cursor: pointer;" title="Se disattivato, i tiri della scheda saranno segreti per il DM">
+                    <input type="checkbox" id="statblock-rolls-public" checked style="cursor: pointer; margin: 0;">
+                    <span style="color: #81d4fa; font-weight: 500;">👁️ Invia tiri ai Giocatori</span>
+                </label>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <label style="color: #aaa; display: flex; align-items: center; gap: 4px;" title="Scegli se creare il token come Mostro (numerato 1, 2...) o come PNG (nome singolo senza numero)">
+                        <select id="statblock-spawn-category" style="background: #141414; color: #ffd54f; border: 1px solid #555; border-radius: 4px; padding: 2px 5px; font-size: 10.5px; width: auto; margin: 0; cursor: pointer; font-weight: bold;">
+                            <option value="mostri">👹 Mostro</option>
+                            <option value="png">🎭 PNG</option>
+                        </select>
+                    </label>
+                    <label style="color: #aaa; display: flex; align-items: center; gap: 5px; cursor: pointer;" title="Se attivato, il tasto Crea Token genera il token direttamente come invisibile ai giocatori">
+                        <input type="checkbox" id="statblock-spawn-invisible" style="cursor: pointer; margin: 0;">
+                        <span style="color: #ffb74d; font-weight: 500;">🙈 Crea Invisibile</span>
+                    </label>
+                </div>
+            </div>
+            <div style="display: flex; gap: 6px; justify-content: space-between; align-items: center;">
+                <button id="btn-assign-statblock" style="flex: 1; min-width: 0; background: #2e7d32; color: white; border: none; padding: 7px 4px; font-size: 11px; font-weight: bold; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Assegna questa scheda e i relativi PV/CA al token selezionato">
+                    <span id="btn-assign-statblock-text">⚡ Assegna Token</span>
+                </button>
+                <button id="btn-spawn-statblock-token" style="flex: 1; min-width: 0; background: #0277bd; color: white; border: none; padding: 7px 4px; font-size: 11px; font-weight: bold; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Crea direttamente un nuovo token sulla mappa">
+                    <span>♟️ Crea Token</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale per incollare JSON o Testo Statblock Creatura / PNG -->
+    <div id="modal-json-import" style="display:none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.75); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="background: #222; border: 2px solid #00897b; border-radius: 8px; width: 490px; max-width: 95vw; padding: 15px; color: white; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.85);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong style="color: #4db6ac; font-size: 13.5px; display:flex; align-items:center; gap:6px;">📥 Incolla JSON o Testo Scheda (Mostro / PNG)</strong>
+                <button id="btn-close-json-modal" style="background: none; border: none; color: #aaa; font-size: 16px; cursor: pointer;">✕</button>
+            </div>
+            <div style="font-size: 11px; color: #bbb; line-height: 1.35;">
+                Incolla il <strong>JSON</strong> oppure seleziona e copia con il mouse il <strong>testo della scheda</strong> (Nome, Armor Class, Hit Points, STR/DEX/CON, Actions...) e premi <strong>Ctrl+V</strong> qui sotto:
+            </div>
+            <textarea id="json-import-textarea" placeholder="Incolla qui il testo copiato dalla pagina (es. Paladin / Armor Class 18 / Hit Points 153...) oppure un oggetto JSON {&quot;name&quot;: &quot;...&quot;}" style="width: 100%; height: 140px; background: #111; color: #fff; border: 1px solid #555; border-radius: 4px; font-family: monospace; font-size: 11px; padding: 8px; box-sizing: border-box; resize: vertical; margin: 0;"></textarea>
+
+            <!-- Box Token Mostro con Incolla / Drag & Drop -->
+            <div id="json-token-dropzone" style="display: flex; gap: 10px; align-items: center; background: #181818; border: 1px dashed #00897b; border-radius: 6px; padding: 8px 10px; cursor: pointer;" title="Trascina un'immagine o premi Ctrl+V per incollare l'immagine del token">
+                <div id="json-token-preview" style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid #00897b; background: #111; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.5);">
+                    <span id="json-token-placeholder-icon" style="font-size: 20px; color: #777;">♟️</span>
+                    <img id="json-token-img" style="display:none; width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div style="flex: 1; font-size: 11px; color: #bbb;">
+                    <div style="font-weight: bold; color: #80cbc4; margin-bottom: 2px;">🖼️ Immagine Token (Opzionale)</div>
+                    <div id="json-token-status-text" style="font-size: 10.5px; color: #999;">
+                        Click destro sull'immagine &rarr; <em>"Copia immagine"</em> e premi <strong>Ctrl+V</strong> qui.
+                    </div>
+                </div>
+                <button id="btn-clear-json-token" type="button" style="display: none; background: #333; color: #ef5350; border: 1px solid #555; border-radius: 4px; padding: 3px 6px; font-size: 10px; cursor: pointer;">✕ Rimuovi</button>
+                <input type="file" id="json-token-file-input" accept="image/*" style="display: none;">
+            </div>
+
+            <div id="legendary-groups-row" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 10.5px; color: #999; border-top: 1px solid #333; padding-top: 6px;" title="Effetti regionali per i mostri importati che indicano solo il nome del proprio gruppo leggendario. Il file resta in questo browser.">
+                <span>📚</span>
+                <span id="legendary-groups-status" style="flex: 1; min-width: 120px;">Gruppi leggendari: nessun file caricato</span>
+                <button id="btn-load-legendary-groups" type="button" style="background: #333; color: #ddd; border: 1px solid #555; border-radius: 4px; padding: 3px 8px; font-size: 10.5px; cursor: pointer;">Carica file…</button>
+                <button id="btn-clear-legendary-groups" type="button" style="display: none; background: #333; color: #ef5350; border: 1px solid #555; border-radius: 4px; padding: 3px 8px; font-size: 10.5px; cursor: pointer;">Rimuovi</button>
+                <input type="file" id="legendary-groups-file-input" accept=".json,application/json" style="display: none;">
+            </div>
+            <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 4px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <select id="json-import-spawn-category" style="background: #141414; color: #ffd54f; border: 1px solid #555; border-radius: 4px; padding: 4px 6px; font-size: 11px; width: auto; margin: 0; cursor: pointer; font-weight: bold;" title="Scegli se salvare il token in Mostri (numerato) o PNG (nome singolo)">
+                        <option value="mostri">👹 Mostro</option>
+                        <option value="png">🎭 PNG</option>
+                    </select>
+                    <label style="color: #ffb74d; font-size: 11.5px; font-weight: bold; display: flex; align-items: center; gap: 5px; cursor: pointer;" title="Se spuntato, il token creato sarà invisibile ai giocatori finché non lo riveli">
+                        <input type="checkbox" id="json-import-spawn-invisible" style="cursor: pointer; margin: 0;">
+                        <span>🙈 Crea Invisibile</span>
+                    </label>
+                </div>
+                <div style="display: flex; gap: 6px;">
+                    <button id="btn-confirm-json-import" style="background: #00897b; color: white; border: none; padding: 7px 12px; font-size: 11.5px; font-weight: bold; border-radius: 4px; cursor: pointer;" title="Carica la scheda nel Compendio">Importa Scheda</button>
+                    <button id="btn-confirm-json-spawn" style="background: #0277bd; color: white; border: none; padding: 7px 12px; font-size: 11.5px; font-weight: bold; border-radius: 4px; cursor: pointer;" title="Importa la scheda e crea subito il token sulla mappa">♟️ Importa &amp; Crea Token</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Conferma Modifiche Non Salvate (Cambio Mappa / Upload) -->
+    <div id="modal-unsaved-map" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.78); z-index: 3000; align-items: center; justify-content: center;">
+        <div style="background: #1e2026; border: 2px solid #ffd54f; border-radius: 8px; width: 440px; max-width: 92vw; padding: 18px; color: white; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.92); font-family: 'Segoe UI', Tahoma, sans-serif;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 24px;">⚠️</span>
+                <strong style="color: #ffd54f; font-size: 14.5px;">Modifiche alla Mappa non Salvate</strong>
+            </div>
+            <div id="modal-unsaved-map-text" style="font-size: 12.5px; color: #ddd; line-height: 1.45;">
+                Ci sono modifiche non salvate alla mappa attuale. Se procedi senza salvare, le modifiche andranno perse. Cosa desideri fare?
+            </div>
+            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; flex-wrap: wrap;">
+                <button id="btn-unsaved-cancel" type="button" style="background: #333; color: #bbb; border: 1px solid #555; padding: 7px 12px; font-size: 11.5px; border-radius: 4px; cursor: pointer;">✕ Annulla</button>
+                <button id="btn-unsaved-discard" type="button" style="background: #c62828; color: white; border: none; padding: 7px 12px; font-size: 11.5px; font-weight: bold; border-radius: 4px; cursor: pointer;">🗑️ Elimina modifiche</button>
+                <button id="btn-unsaved-save-new" type="button" style="background: #0277bd; color: white; border: none; padding: 7px 13px; font-size: 11.5px; font-weight: bold; border-radius: 4px; cursor: pointer;">➕ Salva come Nuova</button>
+                <button id="btn-unsaved-overwrite" type="button" style="background: #2e7d32; color: white; border: none; padding: 7px 13px; font-size: 11.5px; font-weight: bold; border-radius: 4px; cursor: pointer;">💾 Sovrascrivi Mappa</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dm-tracker" style="display:none; position: absolute; top: 20px; left: calc(100vw - 360px); width: 340px; height: 420px; min-width: 280px; min-height: 230px; max-height: calc(100vh - 30px); max-width: calc(100vw - 30px); background: #222; border: 2px solid #ffcc00; border-radius: 8px; z-index: 1000; color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.65); resize: both; overflow: hidden; flex-direction: column; box-sizing: border-box;">
+        <div id="dm-tracker-header" style="background: #333; padding: 8px 10px; cursor: move; border-bottom: 1px solid #555; display: flex; justify-content: space-between; align-items: center; border-radius: 6px 6px 0 0; flex-shrink: 0; user-select: none;">
+            <strong style="color: #ffcc00; font-size: 13.5px;">⚔️ Tracker Iniziativa</strong>
+            <div>
+                <button id="btn-collapse-tracker" style="background: transparent; color: white; border: none; font-size: 16px; cursor: pointer; margin-right: 10px;">-</button>
+                <button id="btn-close-tracker" style="background: transparent; color: white; border: none; font-size: 16px; cursor: pointer;">X</button>
+            </div>
+        </div>
+        
+        <div id="dm-tracker-body" style="padding: 8px 10px; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden;">
+            <!-- Controlli Globali -->
+            <div style="margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 5px; font-size: 12px; align-items: center; flex-shrink: 0;">
+                <button id="btn-tracker-state" style="flex: 1; background: #4caf50; padding: 5px; font-size: 11.5px;">Avvia Combattimento</button>
+                <button id="btn-tracker-reset" style="flex: 1; background: #d32f2f; padding: 5px; font-size: 11.5px;">Ferma/Reset</button>
+            </div>
+            
+            <div style="margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 5px; font-size: 11.5px; align-items: center; background: #333; padding: 4px 6px; border-radius: 5px; flex-shrink: 0;">
+                <label style="flex: 1; display: flex; align-items: center; gap: 3px; cursor: pointer;"><input type="checkbox" id="tracker-player-visible" checked> Mostra ai Giocatori</label>
+                <select id="tracker-player-pos" style="flex: 1; font-size: 11px; padding: 2px;">
+                    <option value="top">In Alto (Orizz.)</option>
+                    <option value="bottom">In Basso (Orizz.)</option>
+                    <option value="left">A Sinistra (Vert.)</option>
+                    <option value="right">A Destra (Vert.)</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; background: #2a2a2a; padding: 4px 6px; border-radius: 4px; border: 1px solid #444; flex-shrink: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: #80cbc4; font-weight: bold;" title="Raggruppa automaticamente i token con lo stesso nome (es. Goblin 1..5) per mantenere la lista compatta">
+                        <input type="checkbox" id="tracker-group-similar" checked style="margin: 0; cursor: pointer;">
+                        <span>📂 Raggruppa Simili</span>
+                    </label>
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <button id="btn-tracker-reload-selection" style="background: transparent; color: #ffca28; border: 1px solid #666; border-radius: 3px; font-size: 10px; padding: 1px 5px; cursor: pointer;" title="Ricarica i partecipanti in base ai token attualmente selezionati">🔄 Ricarica</button>
+                        <span id="tracker-count-badge" style="color: #aaa; font-size: 10.5px;">0 entità</span>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #383838; padding-top: 4px; gap: 5px;">
+                    <button id="btn-tracker-autoroll" type="button" style="flex: 1; background: #ff9800; color: #111; font-weight: bold; border: none; border-radius: 3px; padding: 4px 4px; font-size: 10.5px; cursor: pointer; white-space: nowrap;" title="Tira automaticamente l'iniziativa (1d20 + Mod. Destrezza/Iniziativa) per Mostri e PNG, escludendo i PG">🎲 Auto-Roll (Escludi PG)</button>
+                    <button id="btn-tracker-autoroll-all" type="button" style="flex: 1; background: #00897b; color: white; font-weight: bold; border: none; border-radius: 3px; padding: 4px 4px; font-size: 10.5px; cursor: pointer; white-space: nowrap;" title="Tira automaticamente l'iniziativa (1d20 + Mod. Destrezza/Iniziativa) per TUTTI i partecipanti, inclusi i PG">🎲 Auto-Roll (Includi PG)</button>
+                    <select id="tracker-monster-roll-mode" style="display: none;">
+                        <option value="group">Condivisa (Gruppo)</option>
+                        <option value="individual">Singola (Uno per volta)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Header Colonne -->
+            <div style="display: flex; gap: 5px; margin-bottom: 4px; font-weight: bold; font-size: 12px; border-bottom: 1px solid #555; padding-bottom: 4px; flex-shrink: 0;">
+                <div style="flex: 2.2;">Nome</div>
+                <div style="flex: 1; text-align: center;">HP (+/-)</div>
+                <div style="flex: 0.9; text-align: center;">Iniz.</div>
+                <div style="flex: 0.6; text-align: center;">✕</div>
+            </div>
+
+            <!-- Lista Entità (Scroll interno garantito) -->
+            <div id="tracker-list" style="flex: 1; overflow-y: auto; overflow-x: hidden; min-height: 70px; border: 1px solid #383838; border-radius: 4px; background: #181818; padding: 2px;">
+                <!-- Popolato via JS -->
+            </div>
+            
+            <!-- Controlli Turno (Visibili solo in combat) -->
+            <div id="tracker-combat-controls" style="display: none; margin-top: 6px; gap: 5px; flex-shrink: 0;">
+                <button id="btn-prev-turn" style="flex: 1; background: #555; padding: 5px; font-size: 11.5px;">◀ Precedente</button>
+                <button id="btn-next-turn" style="flex: 2; background: #2196f3; font-weight: bold; padding: 5px; font-size: 11.5px;">Prossimo Turno ▶</button>
+            </div>
+            
+            <div style="margin-top: 6px; text-align: center; flex-shrink: 0;">
+                <button id="btn-add-custom-entity" style="font-size: 11px; padding: 4px 8px;">+ Aggiungi Entità Extra</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <script src="js/storage.js?v=28"></script>
+
+    <!-- Dadi e Chat DM -->
+    <div id="dm-floating-tools" style="position: absolute; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px;">
+        <button id="btn-toggle-campaign" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #00bcd4; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Regia & Campagna (Discord, Salvataggi, Party)">⚙️</button>
+        <button id="btn-toggle-map" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #4caf50; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Mappa & Griglia (Caricamento, Griglia, Visuale)">🗺️</button>
+        <button id="btn-toggle-fog-rooms" style="position: relative; border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #38bdf8; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); display: inline-flex; align-items: center; justify-content: center; padding: 0;" title="Stanze & Porte — Svela Nebbia in 1 clic (Solo DM)">
+            <span>🚪</span>
+            <span id="fog-rooms-dock-badge" style="display: none; position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 10px; background: #38bdf8; color: #082f49; font-size: 10px; font-weight: bold; align-items: center; justify-content: center; border: 1px solid #1a1a1a; box-sizing: border-box;">0</span>
+        </button>
+        <button id="btn-toggle-aoe" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #ff5722; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Zone d'Effetto (AoE / Magie)">🪄</button>
+        <button id="btn-toggle-tokens" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #00897b; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Libreria Token (Cartella & In Mappa)">♟️</button>
+        <button id="btn-toggle-clocks" style="position: relative; border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #f59e0b; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); display: inline-flex; align-items: center; justify-content: center; padding: 0;" title="Orologi di Progresso / Conto alla Rovescia">
+            <span>⏱️</span>
+            <span id="clocks-dock-badge" style="display: none; position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 10px; background: #f59e0b; color: #111; font-size: 10px; font-weight: bold; align-items: center; justify-content: center; border: 1px solid #1a1a1a; box-sizing: border-box;">0</span>
+        </button>
+        <button id="btn-toggle-secret-area" style="position: relative; border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #ab47bc; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); display: inline-flex; align-items: center; justify-content: center; padding: 0;" title="Area Segreta (Solo DM — Token fuori mappa)">
+            <span>🕵️</span>
+            <span id="secret-area-dock-badge" style="display: none; position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 10px; background: #ab47bc; color: #fff; font-size: 10px; font-weight: bold; align-items: center; justify-content: center; border: 1px solid #1a1a1a; box-sizing: border-box;">0</span>
+        </button>
+        <button id="btn-toggle-chat" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #2196f3; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Chat Log">💬</button>
+        <button id="btn-toggle-dice" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #ffcc00; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Dadi">🎲</button>
+    </div>
+
+    <!-- Area Segreta (Zona Franca Solo DM — Mappa & Campagna, invisibile ai Giocatori) -->
+    <div id="dm-secret-area-window" style="display: none; flex-direction: column; position: absolute; top: 55px; left: max(8px, calc(100vw - 398px)); width: 316px; height: 500px; min-width: 260px; min-height: 40px; max-width: 680px; max-height: 88vh; background: rgba(18, 16, 26, 0.96); border: 2px solid #ab47bc; border-radius: 8px; box-shadow: 0 8px 26px rgba(0,0,0,0.85); z-index: 1030; resize: both; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #eee; box-sizing: border-box;">
+        <div id="dm-secret-area-header" style="background: linear-gradient(90deg, #2d1444, #1e132c); padding: 7px 10px; cursor: move; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #6a1b9a; user-select: none; flex-shrink: 0; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
+                <span style="font-size: 14px;">🕵️</span>
+                <strong style="color: #e1bee7; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" data-i18n="Area Segreta (Solo DM)">Area Segreta (Solo DM)</strong>
+                <span id="secret-area-header-count" style="font-size: 10px; background: rgba(171,71,188,0.28); color: #f3e5f5; border: 1px solid #ab47bc; border-radius: 10px; padding: 1px 6px; font-weight: bold; white-space: nowrap;">0</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                <button id="btn-collapse-secret-area" type="button" style="display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 24px; height: 22px; background: rgba(255,255,255,0.08); color: #e1bee7; border: 1px solid #7b1fa2; border-radius: 4px; font-size: 12px; cursor: pointer;" title="Riduci a sola intestazione / Espandi">▴</button>
+                <button id="btn-close-secret-area" type="button" style="display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 24px; height: 22px; background: transparent; color: #bbb; border: none; border-radius: 4px; font-size: 14px; cursor: pointer;" title="Chiudi Area Segreta">✕</button>
+            </div>
+        </div>
+
+        <div id="dm-secret-area-body" style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden;">
+            <!-- Tab: Questa Mappa vs Incontri vs Campagna -->
+            <div style="display: flex; background: #14111d; border-bottom: 1px solid #3c2654; flex-shrink: 0;">
+                <button id="btn-secret-tab-map" type="button" style="flex: 1; padding: 7px 4px; font-size: 10.5px; font-weight: bold; background: #2d1444; color: #f3e5f5; border: none; border-bottom: 2px solid #ce93d8; border-radius: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap;" title="Token parcheggiati solo per questa mappa">
+                    <span data-i18n="🗺️ Mappa">🗺️ Mappa</span>
+                    <span id="secret-tab-map-count" style="font-size: 10px; color: #ce93d8;">(0)</span>
+                </button>
+                <button id="btn-secret-tab-encounters" type="button" style="flex: 1; padding: 7px 4px; font-size: 10.5px; font-weight: bold; background: transparent; color: #9e9e9e; border: none; border-bottom: 2px solid transparent; border-radius: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap;" title="Gruppi d'Incontro salvati su questa mappa con posizione memorizzata">
+                    <span data-i18n="⚔️ Incontri">⚔️ Incontri</span>
+                    <span id="secret-tab-encounters-count" style="font-size: 10px; color: #9e9e9e;">(0)</span>
+                </button>
+                <button id="btn-secret-tab-campaign" type="button" style="flex: 1; padding: 7px 4px; font-size: 10.5px; font-weight: bold; background: transparent; color: #9e9e9e; border: none; border-bottom: 2px solid transparent; border-radius: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap;" title="Token disponibili in tutta la campagna su qualsiasi mappa">
+                    <span data-i18n="🌍 Campagna">🌍 Campagna</span>
+                    <span id="secret-tab-campaign-count" style="font-size: 10px; color: #9e9e9e;">(0)</span>
+                </button>
+            </div>
+
+            <!-- Banner Drop Hint -->
+            <div id="secret-area-drop-banner" style="padding: 6px 9px; font-size: 10.5px; color: #b39ddb; background: rgba(74, 20, 140, 0.18); border-bottom: 1px dashed #4a235a; text-align: center; flex-shrink: 0; line-height: 1.35;">
+                <span data-i18n="Trascina qui un token dalla mappa, o trascinalo fuori per schierarlo.">Trascina qui un token dalla mappa, o trascinalo fuori per schierarlo.</span>
+            </div>
+
+            <!-- Griglia Token Parcheggiati -->
+            <div id="secret-area-grid" style="flex: 1; overflow-y: auto; padding: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; align-content: start;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Finestra Gestione Orologi di Progresso / Conto alla Rovescia (Solo DM — trascinabile e ridimensionabile) -->
+    <div id="dm-clocks-window" style="display: none; flex-direction: column; position: absolute; top: 65px; left: max(8px, calc(100vw - 418px)); width: 336px; height: 480px; min-width: 270px; min-height: 40px; max-width: 640px; max-height: 88vh; background: rgba(18, 20, 30, 0.97); border: 2px solid #f59e0b; border-radius: 8px; box-shadow: 0 8px 26px rgba(0,0,0,0.85); z-index: 1035; resize: both; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #eee; box-sizing: border-box;">
+        <div id="dm-clocks-header" style="background: linear-gradient(90deg, #3b260b, #231910); padding: 7px 10px; cursor: move; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #92400e; user-select: none; flex-shrink: 0; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
+                <span style="font-size: 14px;">⏱️</span>
+                <strong style="color: #fde68a; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" data-i18n="Orologi di Progresso">Orologi di Progresso</strong>
+                <span id="clocks-header-count" style="font-size: 10px; background: rgba(245,158,11,0.22); color: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 1px 6px; font-weight: bold; white-space: nowrap;">0/8</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                <button id="btn-collapse-clocks" type="button" style="display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 24px; height: 22px; background: rgba(255,255,255,0.08); color: #fde68a; border: 1px solid #b45309; border-radius: 4px; font-size: 12px; cursor: pointer;" title="Riduci a sola intestazione / Espandi">▴</button>
+                <button id="btn-close-clocks" type="button" style="display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 24px; height: 22px; background: transparent; color: #bbb; border: none; border-radius: 4px; font-size: 14px; cursor: pointer;" title="Chiudi Orologi">✕</button>
+            </div>
+        </div>
+
+        <div id="dm-clocks-body" style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; padding: 8px; gap: 8px;">
+            <div style="background: #141722; border: 1px solid #353b52; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;">
+                <input type="text" id="clock-new-title" maxlength="60" placeholder="Titolo (es. Rituale, Arrivo Guardie)..." style="width: 100%; margin: 0; padding: 5px 7px; background: #0e1018; color: #fff; border: 1px solid #475569; border-radius: 4px; font-size: 11.5px; box-sizing: border-box;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                    <select id="clock-new-segments" style="margin: 0; padding: 4px 5px; background: #0e1018; color: #eee; border: 1px solid #475569; border-radius: 4px; font-size: 11px; cursor: pointer;" title="Numero di spicchi">
+                        <option value="4">4 spicchi</option>
+                        <option value="6" selected>6 spicchi</option>
+                        <option value="8">8 spicchi</option>
+                        <option value="12">12 spicchi</option>
+                    </select>
+                    <select id="clock-new-color" style="margin: 0; padding: 4px 5px; background: #0e1018; color: #eee; border: 1px solid #475569; border-radius: 4px; font-size: 11px; cursor: pointer;" title="Colore orologio">
+                        <option value="#ef4444">🔴 Minaccia</option>
+                        <option value="#f59e0b" selected>🟠 Tempo</option>
+                        <option value="#a855f7">🟣 Rituale</option>
+                        <option value="#38bdf8">🔵 Indagine</option>
+                        <option value="#22c55e">🟢 Salvezza</option>
+                    </select>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                    <select id="clock-new-mode" style="margin: 0; padding: 4px 5px; background: #0e1018; color: #eee; border: 1px solid #475569; border-radius: 4px; font-size: 11px; cursor: pointer;" title="Modalità di avanzamento">
+                        <option value="progress" selected>📈 Progresso (0→N)</option>
+                        <option value="countdown">⏳ Countdown (N→0)</option>
+                    </select>
+                    <select id="clock-new-vis" style="margin: 0; padding: 4px 5px; background: #0e1018; color: #eee; border: 1px solid #475569; border-radius: 4px; font-size: 11px; cursor: pointer;" title="Visibilità">
+                        <option value="public" selected>👥 Tutti (PG)</option>
+                        <option value="dm">🔒 Solo DM</option>
+                    </select>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <select id="clock-new-scope" style="width: 112px; margin: 0; padding: 4px 5px; background: #0e1018; color: #eee; border: 1px solid #475569; border-radius: 4px; font-size: 10.5px; cursor: pointer;" title="Dove salvare l'orologio">
+                        <option value="map" selected>🗺️ Mappa</option>
+                        <option value="campaign">🌍 Campagna</option>
+                    </select>
+                    <label style="flex: 1; display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: #fde68a; cursor: pointer; margin: 0; user-select: none;" title="Aggancia al turno corrente nel Tracker Iniziativa: avanza/scala automaticamente alla fine del prossimo turno di questo personaggio">
+                        <input type="checkbox" id="clock-new-autoround" style="margin: 0; cursor: pointer;">
+                        <span data-i18n="🔁 Aggancia a Iniziativa">🔁 Aggancia a Iniziativa</span>
+                    </label>
+                </div>
+                <button id="btn-create-clock" type="button" style="width: 100%; padding: 6px; font-size: 11.5px; font-weight: bold; background: linear-gradient(135deg, #d97706, #b45309); color: #fff; border: 1px solid #fbbf24; border-radius: 5px; cursor: pointer;" data-i18n="+ Crea Orologio">+ Crea Orologio</button>
+            </div>
+
+            <div style="font-size: 10px; color: #9ca6c2; text-align: center; flex-shrink: 0;" data-i18n="I medaglioni sulla mappa e in Scena si spostano trascinandoli.">
+                I medaglioni sulla mappa e in Scena si spostano trascinandoli.
+            </div>
+
+            <div id="dm-clocks-list" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"></div>
+        </div>
+    </div>
+
+    <!-- Finestra Gestione Stanze & Porte — Svela Nebbia in 1 clic (Solo DM — spostabile e ridimensionabile) -->
+    <div id="dm-fog-rooms-window" style="display: none; flex-direction: column; position: absolute; top: 70px; left: max(8px, calc(100vw - 418px)); width: 326px; height: 440px; min-width: 265px; min-height: 40px; max-width: 620px; max-height: 86vh; background: rgba(16, 20, 30, 0.97); border: 2px solid #38bdf8; border-radius: 8px; box-shadow: 0 8px 26px rgba(0,0,0,0.85); z-index: 1034; resize: both; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #eee; box-sizing: border-box;">
+        <div id="dm-fog-rooms-header" style="background: linear-gradient(90deg, #0c2c47, #121c2d); padding: 7px 10px; cursor: move; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #0284c7; user-select: none; flex-shrink: 0; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
+                <span style="font-size: 14px;">🚪</span>
+                <strong style="color: #bae6fd; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" data-i18n="Stanze & Porte (1 clic)">Stanze &amp; Porte (1 clic)</strong>
+                <span id="fog-rooms-header-count" style="font-size: 10px; background: rgba(56,189,248,0.22); color: #e0f2fe; border: 1px solid #38bdf8; border-radius: 10px; padding: 1px 6px; font-weight: bold; white-space: nowrap;">0/0</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                <button id="btn-collapse-fog-rooms" type="button" style="display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 24px; height: 22px; background: rgba(255,255,255,0.08); color: #bae6fd; border: 1px solid #0284c7; border-radius: 4px; font-size: 12px; cursor: pointer;" title="Riduci a sola intestazione / Espandi">▴</button>
+                <button id="btn-close-fog-rooms" type="button" style="display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 24px; height: 22px; background: transparent; color: #bbb; border: none; border-radius: 4px; font-size: 14px; cursor: pointer;" title="Chiudi Stanze">✕</button>
+            </div>
+        </div>
+
+        <div id="dm-fog-rooms-body" style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; padding: 8px; gap: 7px;">
+            <div style="display: flex; gap: 5px; flex-shrink: 0;">
+                <button type="button" class="fog-room-draw-btn" data-fog-room-mode="rect" style="flex: 1; padding: 6px 5px; font-size: 11px; font-weight: bold; background: #1e293b; color: #e0f2fe; border: 1px solid #38bdf8; border-radius: 5px; cursor: pointer; margin: 0;" data-i18n="▭ Rettangolo">▭ Rettangolo</button>
+                <button type="button" class="fog-room-draw-btn" data-fog-room-mode="poly" style="flex: 1; padding: 6px 5px; font-size: 11px; font-weight: bold; background: #1e293b; color: #e0f2fe; border: 1px solid #38bdf8; border-radius: 5px; cursor: pointer; margin: 0;" data-i18n="⬡ Poligono">⬡ Poligono</button>
+            </div>
+
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #93c5fd; cursor: pointer; user-select: none; flex-shrink: 0;">
+                <input type="checkbox" id="fog-rooms-show-outlines" checked style="margin: 0; cursor: pointer;">
+                <span data-i18n="👁️ Mostra contorni e porte (Solo DM)">👁️ Mostra contorni e porte (Solo DM)</span>
+            </label>
+
+            <div style="font-size: 10px; color: #94a3b8; text-align: center; flex-shrink: 0;" data-i18n="Clicca un nome per rinominare · Trascina 🚪 sulla porta">
+                Clicca un nome per rinominare · Trascina 🚪 sulla porta
+            </div>
+
+            <div id="dm-fog-rooms-list" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; min-height: 80px;"></div>
+
+            <div style="display: flex; gap: 5px; flex-shrink: 0; border-top: 1px solid #263147; padding-top: 6px;">
+                <button id="btn-fog-rooms-cover-all" type="button" style="flex: 1; padding: 5px 4px; font-size: 11px; font-weight: bold; background: #3b2416; color: #fde68a; border: 1px solid #d97706; border-radius: 5px; cursor: pointer; margin: 0;" data-i18n="☁️ Copri Tutte">☁️ Copri Tutte</button>
+                <button id="btn-fog-rooms-reveal-all" type="button" style="flex: 1; padding: 5px 4px; font-size: 11px; font-weight: bold; background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; border-radius: 5px; cursor: pointer; margin: 0;" data-i18n="☀️ Svela Tutte">☀️ Svela Tutte</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dice-panel" style="display:none; flex-direction: column; gap: 8px; position: absolute; bottom: 20px; right: 80px; width: 230px; background: rgba(28, 28, 28, 0.96); border: 2px solid #ffcc00; border-radius: 8px; padding: 10px; color: white; box-shadow: 0 4px 14px rgba(0,0,0,0.6); z-index: 1000; font-family: sans-serif; box-sizing: border-box;">
+        <div id="dice-panel-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #444; padding-bottom: 5px; cursor: move; width: 100%; box-sizing: border-box;">
+            <strong style="color: #ffcc00; font-size: 13px;">🎲 Pannello Dadi</strong>
+            <button id="btn-dice-reset" type="button" style="background: #333; color: #ffcc00; border: 1px solid #ffcc00; border-radius: 3px; font-size: 11px; padding: 2px 8px; cursor: pointer; font-weight: bold; transition: all 0.15s;" title="Azzera tutti i dadi e modificatori">✕ Azzera</button>
+        </div>
+
+        <div style="background: #181818; border: 1px solid #3a3a3a; border-radius: 4px; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box;">
+            <span style="font-size: 11px; color: #888;">Tiro:</span>
+            <span id="dice-pool-display" style="font-size: 12.5px; font-weight: bold; color: #888; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px;">Nessun dado</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 100%; box-sizing: border-box;">
+            <button class="roll-btn" data-dice="4" type="button" style="padding: 7px 2px; background: #383838; color: white; border: 1px solid #484848; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 3px;">d4 <span class="dice-badge" style="display:none; background:#ffcc00; color:#111; font-size:10px; font-weight:bold; border-radius:8px; padding:0 4px;">0</span></button>
+            <button class="roll-btn" data-dice="6" type="button" style="padding: 7px 2px; background: #383838; color: white; border: 1px solid #484848; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 3px;">d6 <span class="dice-badge" style="display:none; background:#ffcc00; color:#111; font-size:10px; font-weight:bold; border-radius:8px; padding:0 4px;">0</span></button>
+            <button class="roll-btn" data-dice="8" type="button" style="padding: 7px 2px; background: #383838; color: white; border: 1px solid #484848; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 3px;">d8 <span class="dice-badge" style="display:none; background:#ffcc00; color:#111; font-size:10px; font-weight:bold; border-radius:8px; padding:0 4px;">0</span></button>
+            <button class="roll-btn" data-dice="10" type="button" style="padding: 7px 2px; background: #383838; color: white; border: 1px solid #484848; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 3px;">d10 <span class="dice-badge" style="display:none; background:#ffcc00; color:#111; font-size:10px; font-weight:bold; border-radius:8px; padding:0 4px;">0</span></button>
+            <button class="roll-btn" data-dice="12" type="button" style="padding: 7px 2px; background: #383838; color: white; border: 1px solid #484848; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 3px;">d12 <span class="dice-badge" style="display:none; background:#ffcc00; color:#111; font-size:10px; font-weight:bold; border-radius:8px; padding:0 4px;">0</span></button>
+            <button class="roll-btn" data-dice="20" type="button" style="padding: 7px 2px; background: #383838; color: white; border: 1px solid #484848; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 3px;">d20 <span class="dice-badge" style="display:none; background:#ffcc00; color:#111; font-size:10px; font-weight:bold; border-radius:8px; padding:0 4px;">0</span></button>
+            <button class="roll-btn" data-dice="100" type="button" style="grid-column: span 3; padding: 7px 2px; background: #383838; color: white; border: 1px solid #484848; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 3px;">d100 <span class="dice-badge" style="display:none; background:#ffcc00; color:#111; font-size:10px; font-weight:bold; border-radius:8px; padding:0 4px;">0</span></button>
+        </div>
+
+        <div id="dice-adv-row" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; box-sizing: border-box;">
+            <button type="button" class="dice-adv-btn active" data-adv="normal" style="padding: 4px 2px; background: #0288d1; color: white; border: 1px solid #38bdf8; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 11px;">Normale</button>
+            <button type="button" class="dice-adv-btn" data-adv="adv" title="Tira 2d20 e tiene il più alto" style="padding: 4px 2px; background: #262b34; color: #7dd3fc; border: 1px solid #3b4656; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 11px;">✨ Vant.</button>
+            <button type="button" class="dice-adv-btn" data-adv="dis" title="Tira 2d20 e tiene il più basso" style="padding: 4px 2px; background: #262b34; color: #fda4af; border: 1px solid #3b4656; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 11px;">💢 Svant.</button>
+        </div>
+
+        <div style="background: #222; border-radius: 4px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; width: 100%; box-sizing: border-box;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 11.5px; color: #ddd;">Modificatore:</span>
+                <div style="display: flex; align-items: center; gap: 3px;">
+                    <button id="btn-bonus-minus" type="button" style="background:#333; color:white; border:1px solid #555; border-radius:3px; width:22px; height:22px; cursor:pointer; font-weight:bold; font-size:13px; padding:0; display:flex; align-items:center; justify-content:center;">-</button>
+                    <input type="number" id="dice-bonus" value="0" style="width: 44px; height: 22px; background: #111; color: white; border: 1px solid #555; text-align: center; border-radius: 3px; font-size: 12px; font-weight: bold; padding: 0; box-sizing: border-box;">
+                    <button id="btn-bonus-plus" type="button" style="background:#333; color:white; border:1px solid #555; border-radius:3px; width:22px; height:22px; cursor:pointer; font-weight:bold; font-size:13px; padding:0; display:flex; align-items:center; justify-content:center;">+</button>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px;">
+                <span style="color: #aaa; white-space: nowrap;">Applica a:</span>
+                <select id="dice-mod-mode" style="background: #111; color: white; border: 1px solid #555; border-radius: 3px; padding: 2px 4px; font-size: 11px; cursor: pointer; flex: 1; min-width: 0; margin-top: 0;">
+                    <option value="total">Al Totale (Danno)</option>
+                    <option value="each">A ciascun dado (Vantaggio)</option>
+                </select>
+            </div>
+            <label style="font-size: 11px; display: flex; align-items: center; gap: 4px; color: #aaa; cursor: pointer; margin-top: 2px;">
+                <input type="checkbox" id="dice-dm-public" checked> Mostra ai giocatori
+            </label>
+        </div>
+
+        <div id="dice3d-settings-box" style="background: #1b1f26; border: 1px solid #303846; border-radius: 4px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; width: 100%; box-sizing: border-box;">
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11px;">
+                <label style="display: flex; align-items: center; gap: 4px; color: #7dd3fc; font-weight: bold; cursor: pointer; margin: 0;">
+                    <input type="checkbox" id="dice3d-enabled" checked style="cursor: pointer; margin: 0;">
+                    <span>🎲 Dadi 3D</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 3px; color: #cbd5e1; cursor: pointer; margin: 0;" title="Suono clic dei dadi 3D">
+                    <input type="checkbox" id="dice3d-sound" checked style="cursor: pointer; margin: 0;">
+                    <span>🔊 Suono</span>
+                </label>
+            </div>
+            <div id="dice3d-color-row" style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                <span style="font-size: 10.5px; color: #94a3b8;">Colore:</span>
+                <div style="display: flex; align-items: center; gap: 4px;">
+                    <button type="button" class="dice3d-swatch" data-color="#0288d1" title="Blu Zaffiro" style="width:14px;height:14px;min-width:14px;padding:0;border-radius:50%;background:#0288d1;border:1px solid rgba(255,255,255,0.35);cursor:pointer;"></button>
+                    <button type="button" class="dice3d-swatch" data-color="#dc2626" title="Rosso Rubino" style="width:14px;height:14px;min-width:14px;padding:0;border-radius:50%;background:#dc2626;border:1px solid rgba(255,255,255,0.35);cursor:pointer;"></button>
+                    <button type="button" class="dice3d-swatch" data-color="#059669" title="Verde Smeraldo" style="width:14px;height:14px;min-width:14px;padding:0;border-radius:50%;background:#059669;border:1px solid rgba(255,255,255,0.35);cursor:pointer;"></button>
+                    <button type="button" class="dice3d-swatch" data-color="#9333ea" title="Viola Ametista" style="width:14px;height:14px;min-width:14px;padding:0;border-radius:50%;background:#9333ea;border:1px solid rgba(255,255,255,0.35);cursor:pointer;"></button>
+                    <button type="button" class="dice3d-swatch" data-color="#d97706" title="Ambra" style="width:14px;height:14px;min-width:14px;padding:0;border-radius:50%;background:#d97706;border:1px solid rgba(255,255,255,0.35);cursor:pointer;"></button>
+                    <button type="button" class="dice3d-swatch" data-color="#e5e7eb" title="Avorio" style="width:14px;height:14px;min-width:14px;padding:0;border-radius:50%;background:#e5e7eb;border:1px solid rgba(255,255,255,0.35);cursor:pointer;"></button>
+                    <button type="button" class="dice3d-swatch" data-color="#1f2937" title="Ossidiana" style="width:14px;height:14px;min-width:14px;padding:0;border-radius:50%;background:#1f2937;border:1px solid rgba(255,255,255,0.35);cursor:pointer;"></button>
+                    <input type="color" id="dice3d-color-picker" value="#0288d1" title="Colore personalizzato" style="width:18px;height:16px;padding:0;border:1px solid #555;border-radius:3px;background:transparent;cursor:pointer;">
+                </div>
+            </div>
+        </div>
+
+        <button id="btn-roll-dice" type="button" style="width: 100%; background: #ffcc00; color: #111; font-weight: bold; padding: 8px; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; box-shadow: 0 2px 5px rgba(0,0,0,0.3); transition: all 0.15s; box-sizing: border-box;">🎲 Tira Dadi</button>
+        
+        <div id="dice-reroll-container" style="display: none; text-align: center; width: 100%; box-sizing: border-box;">
+            <button id="btn-dice-reroll" type="button" style="background: none; border: none; color: #00bcd4; font-size: 11px; cursor: pointer; text-decoration: underline; padding: 0;">🔄 Ripeti (<span id="dice-reroll-label"></span>)</button>
+        </div>
+    </div>
+
+    <div id="chat-panel" style="display:none; position: absolute; top: max(12px, calc(100vh - 395px)); left: max(8px, calc(100vw - 400px)); background: rgba(20, 20, 20, 0.95); border: 2px solid #2196f3; border-radius: 8px; padding: 10px; color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.6); z-index: 1000; width: 320px; height: 315px; min-width: 270px; min-height: 220px; resize: both; overflow: hidden; flex-direction: column; font-family: sans-serif; box-sizing: border-box;">
+        <div id="chat-panel-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #444; padding-bottom: 5px; margin-bottom: 6px; cursor: move;">
+            <strong style="color: #2196f3; font-size: 13px;">💬 Chat &amp; Tiri</strong>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <label style="font-size: 11px; color: #aaa; display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none;" title="Se attivo, i tiri (anche delle schede mostri) sono inviati ai giocatori. Se disattivato, restano segreti per il DM.">
+                    <input type="checkbox" id="chat-rolls-public" checked style="cursor: pointer; margin: 0;">
+                    <span style="color: #4fc3f7;">Invia a Player</span>
+                </label>
+                <button id="btn-close-chat" type="button" style="background: none; border: none; color: #aaa; cursor: pointer; font-size: 14px; padding: 0 4px;" title="Chiudi Chat">✕</button>
+            </div>
+        </div>
+        <div id="chat-toast-options" style="display: flex; align-items: center; gap: 4px; padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid #2c3140; font-size: 10.5px; color: #94a3b8; flex-shrink: 0;">
+            <span style="white-space: nowrap;" title="Quando la Chat è chiusa i tiri appaiono come Toast a scomparsa">✨ Toast:</span>
+            <select id="chat-toast-style-select" style="flex: 1; min-width: 0; margin: 0; padding: 1px 4px; height: 20px; background: #111; color: #fde68a; border: 1px solid #444; border-radius: 4px; font-size: 10.5px; cursor: pointer;" title="Stile del Toast a scomparsa quando la Chat è chiusa">
+                <option value="1">Stendardo</option>
+                <option value="2">Emblema Epico</option>
+                <option value="3">Minimal</option>
+                <option value="off">Off (apri Chat)</option>
+            </select>
+            <select id="chat-toast-pos-select" style="width: 78px; margin: 0; padding: 1px 3px; height: 20px; background: #111; color: #cbd5e1; border: 1px solid #444; border-radius: 4px; font-size: 10.5px; cursor: pointer;" title="Posizione Toast">
+                <option value="bottom-center">Basso</option>
+                <option value="top-center">Alto</option>
+                <option value="bottom-right">Basso Dx</option>
+            </select>
+        </div>
+        <ul id="chat-log" style="list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px;"></ul>
+        <div id="chat-composer" style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #383838; padding-top: 6px; margin-top: 6px;">
+            <div style="display: flex; align-items: center; gap: 5px;">
+                <span style="font-size: 10.5px; color: #94a3b8; white-space: nowrap;">A:</span>
+                <select id="chat-target-select" style="flex: 1; min-width: 0; margin: 0; padding: 2px 5px; height: 22px; background: #111; color: #e2e8f0; border: 1px solid #444; border-radius: 4px; font-size: 11px; cursor: pointer;" title="Destinatario del messaggio">
+                    <option value="all">👥 Tutti</option>
+                </select>
+            </div>
+            <div style="display: flex; align-items: center; gap: 4px;">
+                <input type="text" id="chat-text-input" maxlength="500" placeholder="Scrivi un messaggio..." autocomplete="off" style="flex: 1; min-width: 0; margin: 0; padding: 4px 7px; height: 26px; background: #111; color: #fff; border: 1px solid #555; border-radius: 4px; font-size: 12px;">
+                <button id="btn-send-chat" type="button" style="background: #0288d1; color: #fff; border: none; border-radius: 4px; padding: 0 10px; height: 26px; font-size: 12px; font-weight: bold; cursor: pointer; flex-shrink: 0;" title="Invia messaggio">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pannello Regia & Campagna DM (Flottante) -->
+    <div id="campaign-panel" style="display:none; position: absolute; bottom: 80px; right: 80px; background: rgba(30, 30, 30, 0.95); border: 2px solid #00bcd4; border-radius: 8px; padding: 12px; color: white; box-shadow: 0 6px 15px rgba(0,0,0,0.6); z-index: 1000; width: 340px; max-height: 520px; flex-direction: column; gap: 10px; font-family: sans-serif; box-sizing: border-box; overflow-y: auto;">
+        <div id="campaign-panel-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #555; padding-bottom: 6px; cursor: move;">
+            <strong style="color: #00bcd4; font-size: 15px;">⚙️ Regia & Campagna</strong>
+            <button id="btn-close-campaign-panel" style="background: transparent; color: white; border: none; font-size: 16px; cursor: pointer;">✕</button>
+        </div>
+
+        <!-- Sezione 1: Stanza Discord -->
+        <div style="background: #222; padding: 8px; border-radius: 5px; border-left: 3px solid #5865f2; font-size: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong style="color: #a5b4fc; font-size: 13px;">🟣 Stanza Discord</strong>
+                <span id="campaign-lock-badge" style="display:none; font-size:10px; background:#c62828; color:white; padding:1px 6px; border-radius:8px; font-weight:bold;" title="Selezione Campagna bloccata durante la sessione online">🔒 Campagna Bloccata</span>
+            </div>
+            <div id="campaign-room-code-row" style="display: flex; align-items: center; gap: 4px; margin-top: 6px;">
+                <span style="font-size: 11px; color: #bbb; white-space: nowrap;">Canale Discord:</span>
+                <input type="text" id="campaign-room-code" maxlength="30" autocomplete="off" spellcheck="false" readonly placeholder="Canale vocale Discord" title="Codice del canale vocale Discord corrente" style="flex: 1; min-width: 0; background: #111; color: #c7d2fe; border: 1px solid #5865f2; border-radius: 4px; padding: 3px 6px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; font-size: 12px;">
+            </div>
+            <div style="display: flex; gap: 6px; margin: 6px 0 6px 0;">
+                <button id="btn-host-online" style="flex: 1; background: #ffcc00; color: black; font-weight: bold; padding: 6px 4px; border: none; border-radius: 4px; cursor: pointer; font-size: 11.5px; transition: 0.2s;">Avvia Stanza</button>
+                <button id="btn-close-room" style="display: none; flex: 1; background: #c62828; color: white; font-weight: bold; padding: 6px 4px; border: none; border-radius: 4px; cursor: pointer; font-size: 11.5px; transition: 0.2s;" title="Termina sessione Discord e disconnetti i giocatori">🔴 Chiudi Stanza</button>
+            </div>
+            <div id="online-status" style="font-size: 12px; text-align: center; color: #aaa;">Stato: Stanza non avviata</div>
+            <div id="online-players" style="font-size: 11px; margin-top: 4px; color: #888;">Nessun giocatore connesso.</div>
+        </div>
+
+        <!-- Sezione 2: Campagne & Salvataggi -->
+        <div style="background: #222; padding: 8px; border-radius: 5px; border-left: 3px solid #00bcd4; font-size: 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="color: #00bcd4; font-size: 13px;">📁 Campagne & Salvataggi</strong>
+                <span id="campaign-system-badge" style="font-size: 10px; background: #1b3a4b; color: #4dd0e1; border: 1px solid #00acc1; padding: 1px 6px; border-radius: 8px; font-weight: bold;">⚔️ 5e</span>
+            </div>
+            <div id="campaign-manager" style="margin-top: 6px;">
+                <select id="campaign-select" style="width:100%; margin-bottom:5px; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px;">
+                    <option value="">-- Seleziona Campagna --</option>
+                </select>
+                <div style="display:flex; gap:5px; align-items:center; margin-bottom:5px;">
+                    <label for="campaign-system-select" style="font-size:11px; color:#bbb; white-space:nowrap;">Sistema GDR:</label><span id="campaign-system-lock-badge" style="display:none; font-size:10px; background:#263238; color:#ffb74d; border:1px solid #ff9800; padding:1px 5px; border-radius:4px; font-weight:bold; white-space:nowrap;" title="Il sistema di gioco è bloccato per le campagne già create">🔒 Fisso</span>
+                    <select id="campaign-system-select" style="flex:1; background:#14161f; color:#fcd34d; border:1px solid #555; padding:3px 5px; border-radius:3px; font-size:11px; font-weight:bold; cursor:pointer;" title="Sistema di Regole della Campagna (Fissato alla creazione della campagna)">
+                        <option value="dnd5e">⚔️ 5ª Edizione (5e) (Default)</option>
+                    </select>
+                </div>
+                <div style="display:flex; gap:5px;">
+                    <button id="btn-new-campaign" style="flex:1; background: #4caf50; color: white; border: none; padding: 5px; border-radius: 3px; cursor: pointer; font-weight: bold;">Nuova</button>
+                    <button id="btn-delete-campaign" style="flex:1; background-color: #d32f2f; color: white; border: none; padding: 5px; border-radius: 3px; cursor: pointer;">Elimina</button>
+                </div>
+                <div style="display:flex; gap:4px; margin-top:5px;">
+                    <button id="btn-export-campaign" style="flex:1.15; background-color: #f57c00; color: white; border: none; padding: 5px 4px; border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: bold;">Esporta (JSON)</button>
+                    <label class="file-label" style="flex:0.95; margin:0; padding:5px 4px; font-weight:normal; background-color:#555; text-align:center; border-radius: 3px; cursor: pointer; font-size: 11px;">Importa
+                        <input type="file" id="import-upload" accept=".json" style="display:none;">
+                    </label>
+                    <button id="btn-paste-import-campaign" type="button" style="flex:0.95; background-color: #37474f; color: #e2e8f0; border: 1px solid #546e7a; padding: 5px 4px; border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: bold;" title="Ripristina una campagna incollando direttamente il backup JSON dagli appunti">📋 Incolla</button>
+                </div>
+                
+                <div id="map-manager" style="display:none; margin-top:8px; padding-top:8px; border-top:1px solid #444;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+                        <strong style="font-size: 11px; color: #00bcd4;">Cartella:</strong>
+                    </div>
+                    <div style="display: flex; gap: 4px; margin-bottom: 6px;">
+                        <select id="folder-select" style="flex: 1; min-width: 0; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px; font-size: 11.5px;">
+                            <option value="">📂 Tutte le Mappe</option>
+                            <option value="__none__">📄 Senza Cartella (Generale)</option>
+                        </select>
+                        <button id="btn-new-folder" style="background: #00838f; color: white; border: none; padding: 4px 6px; border-radius: 3px; cursor: pointer; font-size: 11px; white-space: nowrap; font-weight: bold;" title="Crea nuova cartella nella campagna">+ Cartella</button>
+                        <button id="btn-delete-folder" style="background: #c62828; color: white; border: none; padding: 4px 6px; border-radius: 3px; cursor: pointer; font-size: 11px;" title="Elimina la cartella selezionata (le mappe verranno spostate in Senza Cartella)">🗑️</button>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px;">
+                        <strong style="font-size: 11px; color: #aaa;">Mappe della Campagna:</strong>
+                        <span id="current-loaded-map-badge" style="font-size: 10.5px; color: #4caf50; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px;" title="Mappa attualmente in uso"></span>
+                    </div>
+                    <select id="map-select" style="width:100%; margin:4px 0 5px 0; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px;">
+                        <option value="">-- Seleziona Mappa --</option>
+                    </select>
+                    <div style="display:flex; gap:5px;">
+                        <button id="btn-load-map" style="flex:1; background-color:#0288d1; color: white; border: none; padding: 4px; border-radius: 3px; cursor: pointer; font-size: 11px;">Carica</button>
+                        <button id="btn-save-map" style="flex:1.1; background-color:#388e3c; color: white; border: none; padding: 4px; border-radius: 3px; cursor: pointer; font-size: 11px;">Sovrascrivi</button>
+                        <button id="btn-save-new-map" style="flex:1.1; background-color:#1b5e20; color: white; border: none; padding: 4px; border-radius: 3px; cursor: pointer; font-size: 11px;">Salva Nuova</button>
+                    </div>
+                    <div style="display:flex; gap:5px; margin-top:5px;">
+                        <button id="btn-move-map" style="flex:1; background-color:#e65100; color: white; border: none; padding: 4px; border-radius: 3px; cursor: pointer; font-size: 11.5px;" title="Sposta la mappa selezionata in un'altra cartella">📁 Sposta in...</button>
+                        <button id="btn-delete-map" style="flex:1; background-color:#d32f2f; color: white; border: none; padding: 4px; border-radius: 3px; cursor: pointer;">Elimina Mappa</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sezione 3: Gestione Party -->
+        <div style="background: #222; padding: 8px; border-radius: 5px; border-left: 3px solid #8bc34a; font-size: 12px;">
+            <strong style="color: #8bc34a; font-size: 13px;">👥 Gestione Party</strong>
+            <div style="display: flex; gap: 5px; margin: 6px 0 5px 0;">
+                <input type="text" id="new-player-name" placeholder="Nome PG" style="flex:2; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px;">
+                <button id="btn-add-player" style="flex:1; background: #8bc34a; color: black; border: none; padding: 4px; border-radius: 3px; cursor: pointer; font-weight: bold;">+ Aggiungi</button>
+            </div>
+            <ul id="party-list" style="list-style:none; padding:0; margin:0; max-height: 120px; overflow-y: auto;">
+                <!-- Popolato via JS -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Pannello Mappa & Griglia DM (Flottante) -->
+    <div id="map-panel" style="display:none; position: absolute; bottom: 80px; right: 80px; background: rgba(30, 30, 30, 0.95); border: 2px solid #4caf50; border-radius: 8px; padding: 12px; color: white; box-shadow: 0 6px 15px rgba(0,0,0,0.6); z-index: 1000; width: 340px; max-height: 520px; flex-direction: column; gap: 10px; font-family: sans-serif; box-sizing: border-box; overflow-y: auto;">
+        <div id="map-panel-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #555; padding-bottom: 6px; cursor: move;">
+            <strong style="color: #4caf50; font-size: 15px;">🗺️ Mappa & Griglia</strong>
+            <button id="btn-close-map-panel" style="background: transparent; color: white; border: none; font-size: 16px; cursor: pointer;">✕</button>
+        </div>
+
+        <!-- Sezione 1: Sincronizzazione & Permessi -->
+        <div style="background: #222; padding: 8px; border-radius: 5px; border-left: 3px solid #4caf50; font-size: 12px; display:flex; flex-direction:column; gap:5px;">
+            <strong style="color: #4caf50; font-size: 12px;">Visuale & Permessi:</strong>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer; color: #4caf50; font-weight: bold;">
+                <input type="checkbox" id="sync-view-toggle"> 
+                <span data-i18n="Sincronizza Vista Giocatori (Pan/Zoom)">Sincronizza Vista Giocatori (Pan/Zoom)</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer; color: #0288d1; font-weight: bold;">
+                <input type="checkbox" id="sync-handout-toggle"> 
+                <span data-i18n="Sincronizza Posizione Immagine (Master comanda)">Sincronizza Posizione Immagine (Master comanda)</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer; color: #4caf50; font-weight: bold;">
+                <input type="checkbox" id="lock-dm-map-toggle"> 
+                <span>Blocca Movimento Mappa Master</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer; color: #f44336; font-weight: bold;">
+                <input type="checkbox" id="lock-map-toggle"> 
+                <span data-i18n="Blocca Mappa Player">Blocca Mappa Player</span>
+            </label>
+        </div>
+
+        <!-- Sezione 2: Caricamento File Mappa -->
+        <div style="background: #222; padding: 8px; border-radius: 5px; border-left: 3px solid #2196f3; font-size: 12px; display:flex; flex-direction:column; gap:6px;">
+            <strong style="color: #2196f3; font-size: 12px;" data-i18n="Carica Immagini:">Carica Immagini:</strong>
+            <label for="map-upload" class="file-label" style="margin: 0; background: #388e3c; border-color: #2e7d32; cursor: pointer; text-align: center; padding: 6px; border-radius: 4px; display: block; user-select: none;">
+                <span data-i18n="📁 Carica Mappa dal PC">📁 Carica Mappa dal PC</span>
+                <input type="file" id="map-upload" accept="image/*" style="display:none;">
+            </label>
+            <label for="share-image-upload" class="file-label" style="background: #0288d1; border-color: #0277bd; margin: 0; cursor: pointer; text-align: center; padding: 6px; border-radius: 4px; display: block; user-select: none;">
+                <span data-i18n="🖼️ Condividi Immagine Handout">🖼️ Condividi Immagine Handout</span>
+                <input type="file" id="share-image-upload" accept="image/*" style="display:none;">
+            </label>
+        </div>
+
+        <!-- Sezione 3: Configurazione Griglia -->
+        <div style="background: #222; padding: 8px; border-radius: 5px; border-left: 3px solid #ffcc00; font-size: 12px; display:flex; flex-direction:column; gap:6px;">
+            <strong style="color: #ffcc00; font-size: 12px;">Regolazione Griglia:</strong>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color: #ffcc00; font-weight: bold; margin-bottom: 2px; user-select: none;">
+                <input type="checkbox" id="map-grid-anchor-objects" checked style="cursor: pointer; width: 15px; height: 15px; margin: 0; accent-color: #ffcc00;">
+                <span>⚓ Ancora Oggetti/Token alla Griglia</span>
+            </label>
+            <div>
+                <label>Dimensione Celle (px):</label>
+                <div style="display: flex; gap: 5px; align-items: center; margin-top: 3px;">
+                    <input type="range" id="grid-size-slider" min="20" max="300" value="100" style="flex: 2; cursor: pointer;">
+                    <input type="number" id="grid-size" value="100" style="flex: 1; background: #111; color: white; border: 1px solid #555; padding: 3px; border-radius: 3px; text-align: center;">
+                </div>
+            </div>
+            <div style="display: flex; width: 100%; gap: 6px; align-items: center; margin-top: 4px;">
+                <div style="flex: 1;">
+                    <label>Colore:</label>
+                    <input type="color" id="grid-color" value="#000000" style="width: 100%; height: 28px; cursor: pointer; border: none; background: none; margin-top: 2px;">
+                </div>
+                <div style="flex: 1.5;">
+                    <label>Bagliore Griglia:</label>
+                    <select id="grid-glow" style="width: 100%; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px; margin-top: 2px;">
+                        <option value="none">Nessuno</option>
+                        <option value="white">Bianco</option>
+                        <option value="black">Nero</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top: 2px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label>Opacità Griglia (%):</label>
+                    <span id="grid-opacity-val" style="color: #ffcc00; font-weight: bold; font-size: 11px;">100%</span>
+                </div>
+                <div style="display: flex; gap: 5px; align-items: center; margin-top: 3px;">
+                    <input type="range" id="grid-opacity-slider" min="0" max="100" value="100" style="flex: 2; cursor: pointer;">
+                    <input type="number" id="grid-opacity" min="0" max="100" value="100" style="flex: 1; background: #111; color: white; border: 1px solid #555; padding: 3px; border-radius: 3px; text-align: center;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pannello Zone d'Effetto (AoE) DM (Flottante) -->
+    <div id="aoe-panel" style="display:none; position: absolute; bottom: 80px; right: 80px; background: rgba(30, 30, 30, 0.95); border: 2px solid #ff5722; border-radius: 8px; padding: 12px; color: white; box-shadow: 0 6px 15px rgba(0,0,0,0.6); z-index: 1000; width: 340px; max-height: 520px; flex-direction: column; gap: 10px; font-family: sans-serif; box-sizing: border-box; overflow-y: auto;">
+        <div id="aoe-panel-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #555; padding-bottom: 6px; cursor: move;">
+            <strong style="color: #ff5722; font-size: 15px;">🪄 Zone d'Effetto (AoE)</strong>
+            <button id="btn-close-aoe-panel" style="background: transparent; color: white; border: none; font-size: 16px; cursor: pointer;">✕</button>
+        </div>
+
+        <!-- Sezione 1: Crea Nuova AoE -->
+        <div style="background: #222; padding: 8px; border-radius: 5px; border-left: 3px solid #ff5722; font-size: 12px; display:flex; flex-direction:column; gap:6px;">
+            <strong style="color: #ff5722; font-size: 12px;">Crea Nuova Sagoma:</strong>
+            <select id="aoe-type" style="width: 100%; background: #111; color: white; border: 1px solid #555; padding: 5px; border-radius: 3px;">
+                <option value="circle">Cerchio (Sfera/Cilindro)</option>
+                <option value="cone">Cono</option>
+                <option value="line">Linea</option>
+                <option value="square">Quadrato (Cubo)</option>
+            </select>
+            <div style="display: flex; width: 100%; gap: 5px; align-items: center;">
+                <input type="number" id="aoe-size" value="15" step="5" min="0" style="flex: 2; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px;" title="Dimensione">
+                <input type="number" id="aoe-width" value="5" step="1" min="0" style="flex: 1.2; display: none; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px;" title="Spessore (solo Linea)">
+                <select id="aoe-unit" style="flex: 1; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px;" title="Unità">
+                    <option value="ft">ft</option>
+                    <option value="m">m</option>
+                </select>
+                <input type="color" id="aoe-color" value="#ff0000" style="flex: 1; height: 28px; cursor: pointer; border: none; background: none;" title="Colore">
+            </div>
+            <div style="display: flex; width: 100%; gap: 6px; align-items: center;">
+                <label style="font-size: 11.5px; color: #ffab91; display:flex; align-items:center; gap:4px; white-space:nowrap;">
+                    ⏳ Durata:
+                </label>
+                <input type="number" id="aoe-duration" min="0" placeholder="∞ Perman." style="flex: 1; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px; font-size: 11px;" title="Numero di round di permanenza (lascia vuoto per permanente)">
+                <span style="font-size: 10.5px; color: #888;">round</span>
+            </div>
+            <div style="display: flex; width: 100%; gap: 6px; align-items: center;">
+                <label for="aoe-visibility" style="font-size: 11.5px; color: #ffab91; white-space:nowrap;">👁️ Visibilità:</label>
+                <select id="aoe-visibility" style="flex: 1; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px; font-size: 11.5px;" title="Scegli se la sagoma sarà visibile ai giocatori o nascosta (Solo DM)">
+                    <option value="visible">👁️ Visibile ai Giocatori</option>
+                    <option value="hidden">🙈 Nascosta (Solo DM)</option>
+                </select>
+            </div>
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; cursor: pointer; color: #ddd; margin: 2px 0;">
+                <input type="checkbox" id="aoe-highlight-tokens" checked style="cursor: pointer;">
+                <span data-i18n="Evidenzia token nell'area">🎯 Evidenzia token nell'area</span>
+            </label>
+            <button id="btn-add-aoe" style="width: 100%; background: #ff5722; color: white; font-weight: bold; border: none; padding: 6px; border-radius: 4px; cursor: pointer; margin-top: 2px;">+ Crea AoE al Centro Mappa</button>
+        </div>
+
+        <!-- Sezione 2: Modifica AoE Selezionata -->
+        <div id="selected-shape-controls" style="display: none; background: #222; padding: 8px; border-radius: 5px; border-left: 3px solid #00bcd4; font-size: 12px; flex-direction: column; gap: 6px;">
+            <strong style="color: #00bcd4; font-size: 12px;">Modifica AoE Selezionata:</strong>
+            <div style="display: flex; gap: 5px;">
+                <button id="btn-shape-rot-left" style="flex:1; background: #444; color: white; border: none; padding: 5px; border-radius: 3px; cursor: pointer;">↩️ Ruota sx</button>
+                <button id="btn-shape-rot-right" style="flex:1; background: #444; color: white; border: none; padding: 5px; border-radius: 3px; cursor: pointer;">Ruota dx ↪️</button>
+            </div>
+            <div style="display: flex; gap: 5px; align-items: center;">
+                <input type="number" id="shape-edit-size" step="5" min="0" style="flex:2; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px;" title="Modifica Dimensione">
+                <input type="number" id="shape-edit-width" step="1" min="0" style="flex:1.2; display:none; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px;" title="Spessore (solo Linea)">
+                <select id="shape-edit-unit" style="flex: 1; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px;">
+                    <option value="ft">ft</option>
+                    <option value="m">m</option>
+                </select>
+                <button id="btn-delete-shape" style="background-color: #d32f2f; color: white; border: none; padding: 5px 8px; border-radius: 3px; cursor: pointer; font-weight: bold; flex:1.5;">Elimina</button>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center;">
+                <label for="shape-edit-visibility" style="font-size: 11.5px; color: #80deea; white-space:nowrap;">👁️ Visibilità:</label>
+                <select id="shape-edit-visibility" style="flex: 1; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px; font-size: 11.5px;" title="Modifica la visibilità della sagoma per i giocatori">
+                    <option value="visible">👁️ Visibile ai Giocatori</option>
+                    <option value="hidden">🙈 Nascosta (Solo DM)</option>
+                </select>
+                <button id="btn-shape-toggle-visibility" type="button" style="background: #00695c; color: white; border: 1px solid #26a69a; padding: 4px 7px; border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: bold; white-space: nowrap;" title="Inverti rapidamente Visibile / Nascosta">👁️ Visibile</button>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center;">
+                <label style="font-size: 11.5px; color: #80deea; display:flex; align-items:center; gap:4px; white-space:nowrap;">
+                    ⏳ Durata:
+                </label>
+                <input type="number" id="shape-edit-duration" min="0" placeholder="∞" style="flex: 1; background: #111; color: white; border: 1px solid #555; padding: 4px; border-radius: 3px; font-size: 11px;" title="Round rimanenti (0 o vuoto = infinito)">
+                <span style="font-size: 10.5px; color: #888;">round</span>
+            </div>
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; cursor: pointer; color: #00bcd4; margin-top: 2px;">
+                <input type="checkbox" id="shape-edit-highlight-tokens" checked style="cursor: pointer;">
+                <span data-i18n="Evidenzia token nell'area">🎯 Evidenzia token nell'area</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Pannello Libreria Token DM (Flottante) -->
+    <div id="token-panel" style="display:none; position: absolute; bottom: 80px; right: 80px; background: rgba(26, 26, 26, 0.98); border: 2px solid #00897b; border-radius: 8px; padding: 10px; color: white; box-shadow: 0 6px 20px rgba(0,0,0,0.75); z-index: 1000; width: 350px; max-height: calc(100vh - 100px); flex-direction: column; gap: 7px; font-family: sans-serif; box-sizing: border-box; overflow-y: auto; overflow-x: hidden;">
+        <div id="token-panel-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #444; padding-bottom: 5px; cursor: move; user-select: none;">
+            <strong style="color: #4db6ac; font-size: 14px; display: flex; align-items: center; gap: 5px;">♟️ Libreria Token</strong>
+            <button id="btn-close-token-panel" type="button" style="background: none; border: none; color: #aaa; cursor: pointer; font-size: 16px; padding: 0 4px;" title="Chiudi">✕</button>
+        </div>
+
+        <!-- Barra Caricamento Token -->
+        <div style="display: flex; gap: 4px; align-items: center;">
+            <label style="flex: 1; background: #00897b; color: white; padding: 5px 4px; border-radius: 4px; font-size: 10.5px; font-weight: bold; text-align: center; cursor: pointer; white-space: nowrap;" title="Seleziona una cartella dal PC (legge tutte le immagini all'interno)">
+                📁 Cartella PC
+                <input type="file" id="token-folder-input" webkitdirectory directory multiple style="display:none;">
+            </label>
+            <label style="flex: 1; background: #333; color: white; border: 1px solid #555; padding: 5px 4px; border-radius: 4px; font-size: 10.5px; text-align: center; cursor: pointer; white-space: nowrap;" title="Seleziona uno o più file immagine">
+                🖼️ File Singoli
+                <input type="file" id="token-file-input" multiple accept="image/*" style="display:none;">
+            </label>
+            <select id="token-upload-category" style="flex: 1.05; background: #1c1c1c; color: #80cbc4; border: 1px solid #00897b; border-radius: 4px; padding: 4px 2px; font-size: 10.5px; font-weight: bold;" title="Cartella di destinazione per i nuovi token caricati">
+                <option value="mostri">👹 Mostri</option>
+                <option value="png">🧑 PNG</option>
+                <option value="personaggi">🛡️ Personaggi</option>
+                <option value="vari">📦 Vari</option>
+            </select>
+            <button id="btn-clear-token-library" type="button" style="background: #333; color: #e57373; border: 1px solid #555; padding: 4px 6px; border-radius: 4px; font-size: 11px; cursor: pointer;" title="Svuota la libreria personale salvata">🗑️</button>
+        </div>
+
+        <!-- Schede (Tab): Campagna vs Libreria vs Compendio -->
+        <div style="display: flex; gap: 4px; border-bottom: 1px solid #444; padding-bottom: 5px;">
+            <button id="tab-tokens-map" type="button" class="token-tab-btn active" style="flex: 1; padding: 5px 4px; font-size: 11px; font-weight: bold; background: #00897b; color: white; border: none; border-radius: 3px; cursor: pointer;" title="Token salvati nella Campagna attiva (PG, PNG e creature della campagna)">
+                🏰 Campagna <span id="badge-count-map" style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 1px 5px; font-size: 10px; margin-left: 2px;">0</span>
+            </button>
+            <button id="tab-tokens-library" type="button" class="token-tab-btn" style="flex: 1; padding: 5px 4px; font-size: 11px; font-weight: normal; background: #222; color: #aaa; border: 1px solid #444; border-radius: 3px; cursor: pointer;" title="Archivio globale di tutti i file token caricati dal PC">
+                📁 Libreria <span id="badge-count-library" style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 1px 5px; font-size: 10px; margin-left: 2px;">0</span>
+            </button>
+            <button id="btn-open-compendium-from-panel" type="button" style="padding: 5px 8px; font-size: 11px; font-weight: bold; background: #b71c1c; color: white; border: none; border-radius: 3px; cursor: pointer;" title="Apri Compendio Mostri & Schede Statistiche">
+                📖 Mostri
+            </button>
+        </div>
+
+        <!-- Filtro Cartelle / Categorie Token (Tutti, Mostri, PNG, Personaggi, Vari) -->
+        <div id="token-category-bar" style="display: flex; gap: 3px; flex-wrap: nowrap; justify-content: space-between;">
+            <button type="button" class="token-cat-btn active" data-cat="all" style="flex: 1; padding: 4px 2px; font-size: 10px; font-weight: bold; background: #00695c; color: white; border: 1px solid #00897b; border-radius: 4px; cursor: pointer; white-space: nowrap;">📂 Tutti</button>
+            <button type="button" class="token-cat-btn" data-cat="mostri" style="flex: 1; padding: 4px 2px; font-size: 10px; background: #222; color: #bbb; border: 1px solid #444; border-radius: 4px; cursor: pointer; white-space: nowrap;">👹 Mostri</button>
+            <button type="button" class="token-cat-btn" data-cat="png" style="flex: 1; padding: 4px 2px; font-size: 10px; background: #222; color: #bbb; border: 1px solid #444; border-radius: 4px; cursor: pointer; white-space: nowrap;">🧑 PNG</button>
+            <button type="button" class="token-cat-btn" data-cat="personaggi" style="flex: 1.15; padding: 4px 2px; font-size: 10px; background: #222; color: #bbb; border: 1px solid #444; border-radius: 4px; cursor: pointer; white-space: nowrap;">🛡️ PG</button>
+            <button type="button" class="token-cat-btn" data-cat="vari" style="flex: 1; padding: 4px 2px; font-size: 10px; background: #222; color: #bbb; border: 1px solid #444; border-radius: 4px; cursor: pointer; white-space: nowrap;">📦 Vari</button>
+        </div>
+
+        <!-- Azioni Backup Rapido PG Campagna (Esporta Separati / Importa Backup) -->
+        <div style="display: flex; gap: 4px;">
+            <button id="btn-export-all-characters" type="button" style="flex: 1; background: #1b5e20; color: #a5d6a7; border: 1px solid #2e7d32; border-radius: 4px; padding: 4px 2px; font-size: 10px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px;" title="Esporta tutti i Personaggi Giocatori della Campagna (Schede + Giornali) in file .json separati">
+                📦 Esporta Tutti i PG
+            </button>
+            <button id="btn-import-character-file" type="button" style="flex: 1; background: #263238; color: #80cbc4; border: 1px solid #37474f; border-radius: 4px; padding: 4px 2px; font-size: 10px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px;" title="Importa file .json di backup salvati (ripristina Scheda, Giornale e Token)">
+                📂 Importa PG (.json)
+            </button>
+        </div>
+
+        <!-- Barra di Ricerca -->
+        <input type="text" id="token-search" placeholder="🔍 Cerca token per nome..." style="background: #111; color: white; border: 1px solid #555; padding: 5px 8px; border-radius: 4px; font-size: 12px; width: 100%; box-sizing: border-box;">
+
+        <!-- Area Gallerie con Scroll (max-height ~240px) -->
+        <div id="token-gallery-scroll" style="position: relative; flex: 1 1 auto; min-height: 110px; max-height: 200px; overflow-y: auto; overflow-x: hidden; background: #141414; border: 1px solid #333; border-radius: 4px; padding: 6px; box-sizing: border-box;">
+            <!-- Galleria 1: Token della Campagna -->
+            <div id="token-gallery-map" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; box-sizing: border-box;"></div>
+            <!-- Galleria 2: Libreria Globale -->
+            <div id="token-gallery-library" style="display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; box-sizing: border-box;"></div>
+            <!-- Empty state placeholder -->
+            <div id="token-gallery-empty" style="display: none; text-align: center; color: #777; font-size: 11.5px; padding: 25px 10px;">
+                Nessun token trovato in questa cartella. Clicca sul badge cartella di un token per spostarlo!
+            </div>
+        </div>
+
+        <!-- Zona Drag & Drop Hint -->
+        <div id="token-drop-zone-hint" style="border: 1px dashed #444; border-radius: 4px; padding: 4px; text-align: center; font-size: 10.5px; color: #888;">
+            💡 Trascina file dal PC o clicca il badge cartella (👹/🧑/🛡️/📦) su un token per spostarlo
+        </div>
+
+        <!-- Impostazioni Rapide & Visualizzazione Token -->
+        <div style="background: #202020; border: 1px solid #383838; border-radius: 4px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; box-sizing: border-box;">
+            <div style="font-size: 11px; color: #4db6ac; font-weight: bold;">Piazzamento nuovi token:</div>
+            <div style="display: flex; gap: 6px; align-items: center;">
+                <select id="token-size-select" style="flex: 1.2; background: #111; color: white; border: 1px solid #555; border-radius: 3px; padding: 3px; font-size: 11px;">
+                    <option value="1">Taglia: Media (1x1)</option>
+                    <option value="2">Taglia: Grande (2x2)</option>
+                    <option value="3">Taglia: Enorme (3x3)</option>
+                    <option value="4">Taglia: Mastod. (4x4)</option>
+                </select>
+                <select id="token-visibility-select" style="flex: 1.1; background: #111; color: white; border: 1px solid #555; border-radius: 3px; padding: 3px; font-size: 11px;">
+                    <option value="visible">👁️ Visibile</option>
+                    <option value="hidden">🙈 Nascosto</option>
+                </select>
+                <div style="display: flex; align-items: center; gap: 3px; flex: 0.9;" title="Punti Ferita predefiniti a piena vita (lascia vuoto per disattivare la barra dei PV)">
+                    <span style="font-size: 11px; color: #ef5350; font-weight: bold;">❤️</span>
+                    <input type="number" id="token-default-hp" placeholder="PV Full" min="0" style="width: 100%; background: #111; color: white; border: 1px solid #555; border-radius: 3px; padding: 3px 4px; font-size: 11px; text-align: center;">
+                </div>
+                <div style="display: flex; align-items: center; gap: 3px; flex: 0.85;" title="Durata in round dei nuovi token/evocazioni piazzati (lascia vuoto o 0 per permanente)">
+                    <span style="font-size: 11px; color: #b388ff; font-weight: bold;">⏳</span>
+                    <input type="number" id="token-default-duration" placeholder="∞ Rnd" min="0" style="width: 100%; background: #111; color: white; border: 1px solid #5a4b7c; border-radius: 3px; padding: 3px 4px; font-size: 11px; text-align: center;">
+                </div>
+            </div>
+
+            <!-- Stile PV e Condizioni (Lato Giocatori) -->
+            <div style="border-top: 1px solid #333; padding-top: 5px; display: flex; flex-direction: column; gap: 4px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                    <label for="hp-display-style" style="font-size: 10.5px; font-weight: bold; color: #00bcd4; white-space: nowrap;">Stile PV (Giocatori):</label>
+                    <select id="hp-display-style" style="flex: 1; background: #111; color: white; border: 1px solid #555; border-radius: 3px; padding: 3px; font-size: 11px;">
+                        <option value="bar">Solo Barra (Classico)</option>
+                        <option value="aura">Solo Alone (Immersivo)</option>
+                        <option value="both">Barra + Alone</option>
+                    </select>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                    <label for="condition-display-style" style="font-size: 10.5px; font-weight: bold; color: #00bcd4; white-space: nowrap;">Condizioni Multiple:</label>
+                    <select id="condition-display-style" style="flex: 1; background: #111; color: white; border: 1px solid #555; border-radius: 3px; padding: 3px; font-size: 11px;">
+                        <option value="concentric">Anelli Concentrici (Testo Curvo)</option>
+                        <option value="segmented">Anello Singolo (Spicchi)</option>
+                        <option value="pills">Pillole con Nome (es. Prono)</option>
+                    </select>
+                </div>
+                <div id="dm-drag-ruler-box" style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #333; padding-top: 6px; margin-top: 2px;">
+                    <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #7dd3fc; font-weight: bold; cursor: pointer; white-space: nowrap; margin: 0;" title="Mostra la distanza durante il trascinamento di un token (Spazio/Tasto destro = curva, Shift = libero, Esc = annulla)">
+                        <input type="checkbox" id="dm-drag-ruler-enabled" style="width: auto; margin: 0; cursor: pointer;">
+                        <span>📏 Righello al trascinamento</span>
+                    </label>
+                    <div style="display: flex; align-items: center; gap: 5px; width: 100%;">
+                        <select id="dm-drag-ruler-mode" style="flex: 1; min-width: 0; background: #111; color: #e2e8f0; border: 1px solid #555; border-radius: 4px; padding: 3px 5px; font-size: 11px; cursor: pointer; margin: 0;" title="Modalità colori del righello">
+                            <option value="speed">Velocità 5e</option>
+                            <option value="free">Libero (Neutro)</option>
+                        </select>
+                        <select id="dm-drag-ruler-diag" style="flex: 1; min-width: 0; background: #111; color: #e2e8f0; border: 1px solid #555; border-radius: 4px; padding: 3px 5px; font-size: 11px; cursor: pointer; margin: 0;" title="Regola calcolo diagonali">
+                            <option value="5e">5-5-5</option>
+                            <option value="alt">5-10-5</option>
+                            <option value="euclid">Euclidea</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ui_dialogs.js?v=2"></script>
+    <script src="js/export_helper.js?v=1"></script>
+    <script src="js/network.js?v=14"></script>
+    <script src="js/discord_transport.js?v=1"></script>
+    <script src="js/engine.js?v=160"></script>
+
+    <script src="js/dice.js?v=128"></script>
+    <script src="js/dm.js?v=222"></script>
+    <script src="js/undo_redo.js?v=1"></script>
+    <script src="js/token_marks.js?v=1"></script>
+    <script src="js/drag_ruler.js?v=2"></script>
+    <script src="js/scene_mode.js?v=7"></script>
+    <script src="js/encounter_groups.js?v=1"></script>
+    <script src="js/fog_rooms.js?v=1"></script>
+    <script src="js/compendium.js?v=28"></script>
+    <script src="js/pcsheet.js?v=13"></script>
+    <script src="js/systems/system_manager.js?v=8"></script>
+    <script src="js/systems/dnd5e/adapter.js?v=4"></script>
+    <script src="js/initiative.js?v=40"></script>
+    <script src="js/progress_clocks.js?v=2"></script>
+    <script src="js/dice3d.js?v=2"></script>
+    <script src="js/roll_toast.js?v=2"></script>
+<script>
+    document.querySelectorAll('.section h3').forEach(h3 => {
+        h3.addEventListener('click', () => {
+            h3.parentElement.classList.toggle('collapsed');
+        });
+    });
+</script>
+<script src="js/lang.js?v=57"></script>
+
+    
+
+</body>
+</html>
