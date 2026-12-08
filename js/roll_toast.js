@@ -119,7 +119,19 @@
     function parseRollPayload(raw) {
         if (!raw || typeof raw !== 'object') return null;
 
-        const sender = String(raw.sender || raw.player || raw.charName || raw.creatureName || tr('Giocatore'));
+        const rawPlayer = String(raw.player || '').replace(/\s*\(🔒\s*Segreto DM\)\s*/gi, '').trim();
+        let playerActor = rawPlayer;
+        let reason = String(raw.reason || raw.label || raw.rollLabel || '').trim();
+        const bracketMatch = rawPlayer.match(/^(.*?)\s*\[([^\]]+)\]\s*$/);
+        if (bracketMatch) {
+            playerActor = bracketMatch[1].trim();
+            if (!reason) reason = bracketMatch[2].trim();
+        } else if (!reason && !raw.charName && !raw.creatureName && rawPlayer && raw.sender && rawPlayer !== String(raw.sender).trim() && !raw.tokenId) {
+            // Caso Statblock Mostro non assegnato: player contiene l'etichetta tiro (es. "Morso - TxC") e sender contiene "DM"
+            playerActor = '';
+            reason = rawPlayer;
+        }
+        const sender = String(raw.charName || raw.creatureName || playerActor || raw.sender || tr('Giocatore')).trim();
         const isSecret = !!raw.isSecret;
 
         // 1) Azioni speciali / customHtml
@@ -128,6 +140,7 @@
                 id: raw.id || null,
                 kind: 'custom',
                 sender,
+                reason,
                 isSecret,
                 formula: String(raw.formula || ''),
                 total: String(raw.result || '★'),
@@ -191,6 +204,7 @@
             id: raw.id || null,
             kind,
             sender,
+            reason,
             isSecret,
             formula: formulaLine || tr('Tiro dadi'),
             total: totalDisplay || '0',
@@ -310,6 +324,10 @@
 .vtt-rt-body { flex: 1; min-width: 0; }
 .vtt-rt-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .vtt-rt-sender { font-size: 13px; font-weight: 800; color: #fff; }
+.vtt-rt-reason { color: #7dd3fc; font-weight: 700; }
+.tone-crit .vtt-rt-reason { color: #fde68a; }
+.tone-fumble .vtt-rt-reason { color: #fca5a5; }
+.tone-secret .vtt-rt-reason { color: #e9d5ff; }
 .vtt-rt-pill { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
 .vtt-rt-pill.p-crit { background: #facc15; color: #1a1200; }
 .vtt-rt-pill.p-fumble { background: #ef4444; color: #fff; }
@@ -447,6 +465,8 @@
         card.dataset.toastStyle = stNum;
         card.title = tr('Clicca per chiudere subito');
 
+        const reasonHtml = parsed.reason ? ` <span class="vtt-rt-reason">· ${esc(parsed.reason)}</span>` : '';
+
         if (stNum === '1') {
             const bigVal = isS7 ? String(parsed.raises) : parsed.total;
             const unit = isS7 ? tr('INCR.') : parsed.unit;
@@ -458,7 +478,7 @@
                 </div>
                 <div class="vtt-rt-body">
                     <div class="vtt-rt-top">
-                        <span class="vtt-rt-sender">${esc(parsed.sender)}</span>
+                        <span class="vtt-rt-sender">${esc(parsed.sender)}${reasonHtml}</span>
                         ${parsed.badge ? `<span class="vtt-rt-pill ${pillCls}">${esc(parsed.badge)}</span>` : ''}
                     </div>
                     <div class="vtt-rt-formula">${esc(parsed.formula)}</div>
@@ -473,7 +493,7 @@
                 : `<span style="color:${parsed.kind === '5e_crit' ? '#fde047' : (isFumble ? '#f87171' : '#fff')};">${parsed.kind === '5e_crit' ? '✨ ' : ''}${isFumble ? '💀 ' : ''}${esc(parsed.total)}</span>`;
             card.innerHTML = `
                 ${isShiny ? '<div class="vtt-rt-shimmer"></div>' : ''}
-                <div class="vtt-rt-s2-head">${esc(parsed.sender)}${parsed.formula ? ' · ' + esc(parsed.formula) : ''}</div>
+                <div class="vtt-rt-s2-head">${esc(parsed.sender)}${reasonHtml}${parsed.formula ? ' · ' + esc(parsed.formula) : ''}</div>
                 <div class="vtt-rt-s2-big">${bigHtml}</div>
                 ${parsed.badge ? `<div style="margin-top:4px;"><span class="vtt-rt-pill ${pillCls}">${esc(parsed.badge)}</span></div>` : ''}
                 ${isS7 && parsed.raises > 0 ? `<div style="display:flex; justify-content:center;">${buildStarsHtml(parsed.raises)}</div>` : ''}
@@ -490,7 +510,7 @@
                 <div class="vtt-rt-s3-badge">${esc(badgeVal)}</div>
                 <div class="vtt-rt-body">
                     <div class="vtt-rt-top">
-                        <span class="vtt-rt-sender" style="font-size:12px;">${esc(parsed.sender)}</span>
+                        <span class="vtt-rt-sender" style="font-size:12px;">${esc(parsed.sender)}${reasonHtml}</span>
                         ${parsed.badge ? `<span class="vtt-rt-pill ${pillCls}">${esc(parsed.badge)}</span>` : ''}
                     </div>
                     <div class="vtt-rt-formula" style="font-size:10.5px;">${esc(parsed.formula)}${subLine ? ' · ' + esc(subLine) : ''}</div>

@@ -157,7 +157,18 @@
         }
         #sidebar {
             width: 326px;
+            flex-shrink: 0;
             padding: 9px 11px;
+        }
+        #main-canvas-container {
+            position: relative;
+            left: auto;
+            top: auto;
+            right: auto;
+            bottom: auto;
+            flex: 1;
+            height: 100%;
+            min-width: 0;
         }
         #sidebar::-webkit-scrollbar { width: 5px; }
         #sidebar::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
@@ -256,6 +267,7 @@
         <div id="dm-header-bar">
             <h2 title="Andr3a VTT — DM Console">Andr3a VTT <span style="font-size: 9.5px; background: #263238; color: #4dd0e1; border: 1px solid #00acc1; padding: 1px 5px; border-radius: 8px; font-weight: bold;">1.5</span></h2>
             <div id="dm-header-actions">
+                <button id="btn-collapse-sidebar" type="button" style="height:24px; padding:0 7px; background:#203040; color:#bae6fd; border:1px solid #38bdf8; border-radius:5px; cursor:pointer; font-weight:bold; font-size:10.5px; line-height:1; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;" title="Riduci pannello laterale a icona" data-i18n="◀ Riduci">◀ Riduci</button>
                 <button id="lang-toggle" type="button" title="Lingua: Italiano (Clicca per Inglese)">🇮🇹 IT</button>
             </div>
         </div>
@@ -565,7 +577,18 @@
             <p style="margin: 6px 0;"><span>Schede, mostri, mappe e immagini che importi restano nel tuo browser: sei responsabile dei diritti sul materiale che carichi.</span></p>
         </details>
     </div>
-    
+
+    <!-- Mini-Striscia Icone Rapide quando la Sidebar DM è ridotta a icona (Proposta C) -->
+    <div id="dm-sidebar-strip" aria-label="Scorciatoie Pannello DM" style="display:none; width:40px; flex-shrink:0; background:#1f2229; border-right:1px solid #38bdf8; padding:8px 4px; flex-direction:column; align-items:center; gap:7px; z-index:12; user-select:none;">
+        <button id="btn-expand-sidebar" type="button" style="width:30px; height:30px; padding:0; border-radius:6px; border:1px solid #38bdf8; background:#0284c7; color:#fff; font-size:13px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;" title="Espandi pannello laterale Master">▶</button>
+        <div style="width:22px; height:1px; background:#38383d; margin:1px 0;"></div>
+        <button id="btn-strip-tracker" type="button" style="width:30px; height:30px; padding:0; border-radius:6px; border:1px solid #ffcc00; background:#2b2618; color:#ffcc00; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;" title="Tracker Iniziativa">⚔️</button>
+        <button id="btn-strip-pcsheet" type="button" style="width:30px; height:30px; padding:0; border-radius:6px; border:1px solid #ab47bc; background:#2c1d38; color:#ffd54f; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;" title="Scheda PG (del token selezionato)">🧙</button>
+        <button id="btn-strip-statblock" type="button" style="width:30px; height:30px; padding:0; border-radius:6px; border:1px solid #0288d1; background:#192836; color:#81d4fa; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;" title="Scheda Mostro / Creatura">📜</button>
+        <div style="flex:1;"></div>
+        <button id="btn-strip-credits" type="button" style="width:30px; height:30px; padding:0; border-radius:6px; border:1px solid #475569; background:#1e222b; color:#cbd5e1; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;" title="Crediti e licenze">ℹ️</button>
+    </div>
+
     <div id="main-canvas-container"></div>
 
     <!-- Floating Initiative Tracker per DM -->

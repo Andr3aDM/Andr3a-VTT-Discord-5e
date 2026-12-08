@@ -1127,6 +1127,7 @@
             if (eng.initiative && Array.isArray(eng.initiative.participants)) {
                 const p = eng.initiative.participants.find(x => x.tokenId === token.id);
                 if (p) {
+                    if (token.name) p.name = token.name;
                     p.hpCurrent = token.hpCurrent;
                     p.hpMax = token.hpMax;
                     p.ac = token.ac;
@@ -1265,11 +1266,11 @@
             token.hpCurrent = parsed.hpCurrent;
             token.ac = parsed.ac;
 
-            // Se il token fa parte di PG o PNG, imposta il nome pulito
+            // Se è una nuova scheda PG o un token PG/generico, aggiorna categoria e nome sul token in modo identico al caricamento file
             const cat = token.category || 'personaggi';
-            if (!token.name || token.name.startsWith('Token') || cat === 'personaggi') {
+            if (!token.isEvocation && (!prevSheet || !token.name || token.name.startsWith('Token') || token.name === prevSheet.name || cat === 'personaggi')) {
                 token.category = 'personaggi';
-                token.name = parsed.name;
+                if (parsed.name) token.name = parsed.name;
             }
 
             const importBar = document.getElementById('pcs-import-bar');
@@ -1719,17 +1720,26 @@
             }
         });
 
-        // Incolla immediato nell'area di testo JSON locale
+        // Incolla immediato nell'area di testo JSON locale (legge subito clipboardData per evitare freeze su JSON grandi)
         win.addEventListener('paste', (e) => {
             const target = e.target;
             if (target && target.id === 'pcs-json-paste-area') {
+                const clipText = (e.clipboardData && typeof e.clipboardData.getData === 'function')
+                    ? String(e.clipboardData.getData('text') || '').trim()
+                    : '';
+                if (clipText && clipText.startsWith('{') && clipText.endsWith('}')) {
+                    e.preventDefault();
+                    target.value = '';
+                    applyRawJsonToCurrentToken(clipText, '');
+                    return;
+                }
                 setTimeout(() => {
                     const val = target.value.trim();
                     if (val.startsWith('{') && val.endsWith('}')) {
                         target.value = '';
                         applyRawJsonToCurrentToken(val, '');
                     }
-                }, 40);
+                }, 80);
             }
         });
         // Auto-salvataggio del Giornale dell'Avventura (Debounced, 350ms)

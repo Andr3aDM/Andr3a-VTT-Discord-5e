@@ -1376,7 +1376,7 @@
                 window._autoSpawnNextJsonImport = true;
                 document.getElementById('btn-confirm-json-import')?.click();
             });
-            document.getElementById('btn-confirm-json-import')?.addEventListener('click', () => {
+            document.getElementById('btn-confirm-json-import')?.addEventListener('click', async () => {
                 const shouldAutoSpawn = !!window._autoSpawnNextJsonImport;
                 window._autoSpawnNextJsonImport = false;
                 const textarea = document.getElementById('json-import-textarea');
@@ -1395,6 +1395,42 @@
                     if (looksLikeJson) {
                         const parsed = this.tryParseJson(raw);
                         if (parsed) {
+                            const pcData = (parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+                            const isPcJson = !Array.isArray(parsed) && (
+                                (parsed._vttPcSheet && parsed.abilities && parsed.skills) ||
+                                (pcData && Array.isArray(pcData.stats) && (Array.isArray(pcData.classes) || pcData.baseHitPoints !== undefined))
+                            );
+                            if (isPcJson) {
+                                const eng = (typeof engine !== 'undefined' && engine) ? engine : window.engine;
+                                const tok = eng && Array.isArray(eng.tokens)
+                                    ? ((eng.selectedTokenId ? eng.tokens.find(t => t.id === eng.selectedTokenId) : null)
+                                        || window.editingPlayerToken
+                                        || (this._activeTargetTokenId ? eng.tokens.find(t => t.id === this._activeTargetTokenId) : null))
+                                    : null;
+                                if (tok && window.pcSheetManager && typeof window.pcSheetManager.open === 'function') {
+                                    const go = await vttConfirm(
+                                        'Questo JSON appartiene a una Scheda Personaggio (PG), non a un Mostro.\n\nVuoi aprirlo e importarlo direttamente nella 🧙 Scheda PG del token selezionato?',
+                                        { title: 'Scheda PG rilevata', okLabel: 'Importa in Scheda PG', cancelLabel: 'Annulla' }
+                                    );
+                                    if (go) {
+                                        if (modal) modal.style.display = 'none';
+                                        textarea.value = '';
+                                        this.setImportTokenPreview(null);
+                                        const statWin = document.getElementById('dm-statblock-window');
+                                        if (statWin) statWin.style.display = 'none';
+                                        window.pcSheetManager.open(tok);
+                                        const pa = document.getElementById('pcs-json-paste-area');
+                                        const applyBtn = document.getElementById('pcs-btn-paste-clipboard');
+                                        if (pa && applyBtn) {
+                                            pa.value = raw;
+                                            applyBtn.click();
+                                        }
+                                    }
+                                } else {
+                                    vttWarn('Questo JSON è una Scheda PG (Personaggio), non un Mostro! Seleziona il token e usa il pulsante viola "🧙 Scheda PG" → "📥 Importa JSON".');
+                                }
+                                return;
+                            }
                             normalized = this.normalizeMonsterJson(parsed);
                         }
                     }

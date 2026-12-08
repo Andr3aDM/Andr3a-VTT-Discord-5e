@@ -8572,7 +8572,7 @@ function renderSecretAreaUI() {
 
         requestAnimationFrame(() => {
             if (typeof engine !== 'undefined' && engine) {
-                if (typeof engine.resize === 'function') engine.resize();
+                if (typeof engine.resizeUI === 'function') engine.resizeUI();
                 else if (typeof engine.renderAll === 'function') engine.renderAll();
             }
         });
@@ -8635,6 +8635,89 @@ function renderSecretAreaUI() {
     };
 
     applyLayout(false);
+})();
+
+// =========================================================================
+// RIDUZIONE A ICONA SIDEBAR DM -> MINI-STRISCIA ICONE RAPIDE (PROPOSTA C)
+// =========================================================================
+(function initDmSidebarCollapse() {
+    const STORAGE_KEY = 'vtt_dm_sidebar_collapsed';
+    const sidebar = document.getElementById('sidebar');
+    const strip = document.getElementById('dm-sidebar-strip');
+    const btnCollapse = document.getElementById('btn-collapse-sidebar');
+    const btnExpand = document.getElementById('btn-expand-sidebar');
+    const btnTracker = document.getElementById('btn-strip-tracker');
+    const btnPc = document.getElementById('btn-strip-pcsheet');
+    const btnStat = document.getElementById('btn-strip-statblock');
+    const btnCredits = document.getElementById('btn-strip-credits');
+    if (!sidebar || !strip) return;
+
+    let isCollapsed = false;
+    try {
+        if (localStorage.getItem(STORAGE_KEY) === '1') isCollapsed = true;
+    } catch (e) {}
+
+    function applyCollapseState(persist = true) {
+        sidebar.style.display = isCollapsed ? 'none' : 'flex';
+        strip.style.display = isCollapsed ? 'flex' : 'none';
+        if (persist) {
+            try { localStorage.setItem(STORAGE_KEY, isCollapsed ? '1' : '0'); } catch (e) {}
+        }
+        requestAnimationFrame(() => {
+            _cachedUiRect = null;
+            if (typeof engine !== 'undefined' && engine) {
+                if (typeof engine.resizeUI === 'function') engine.resizeUI();
+                else if (typeof engine.renderAll === 'function') engine.renderAll();
+            }
+            try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+        });
+    }
+
+    if (btnCollapse) btnCollapse.addEventListener('click', () => { isCollapsed = true; applyCollapseState(true); });
+    if (btnExpand) btnExpand.addEventListener('click', () => { isCollapsed = false; applyCollapseState(true); });
+
+    if (btnTracker) {
+        btnTracker.addEventListener('click', () => {
+            document.getElementById('btn-toggle-tracker')?.click();
+        });
+    }
+    if (btnPc) {
+        btnPc.addEventListener('click', () => {
+            if (typeof engine !== 'undefined' && engine && engine.selectedTokenId) {
+                document.getElementById('btn-open-pcsheet')?.click();
+            } else {
+                isCollapsed = false;
+                applyCollapseState(true);
+                if (typeof showToast === 'function') {
+                    showToast((typeof window.t === 'function') ? window.t('Seleziona un token sulla mappa per aprire la Scheda PG') : 'Seleziona un token sulla mappa per aprire la Scheda PG');
+                }
+            }
+        });
+    }
+    if (btnStat) {
+        btnStat.addEventListener('click', () => {
+            document.getElementById('btn-open-statblock')?.click();
+        });
+    }
+    if (btnCredits) {
+        btnCredits.addEventListener('click', () => {
+            isCollapsed = false;
+            applyCollapseState(true);
+            const det = document.getElementById('vtt-credits');
+            if (det) {
+                det.open = true;
+                setTimeout(() => det.scrollIntoView({ behavior: 'smooth', block: 'end' }), 30);
+            }
+        });
+    }
+
+    window.dmSidebarCollapse = {
+        isCollapsed: () => isCollapsed,
+        setCollapsed: (val) => { isCollapsed = !!val; applyCollapseState(true); },
+        toggle: () => { isCollapsed = !isCollapsed; applyCollapseState(true); }
+    };
+
+    applyCollapseState(false);
 })();
 
 // =========================================================================
