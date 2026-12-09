@@ -513,7 +513,15 @@ html[data-vtt-skin]:not([data-vtt-skin="default"]) #modal-unsaved-map > div {
 }
 
 /* ---- ACCENTO SPECIALE GRIMORIO DEL MIMIC: Scheda Mostro su pergamena calda ---- */
-html[data-vtt-skin="mimic-grimoire"] #statblock-content {
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #statblock-creature-header {
+    background: var(--vtt-surface-2) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #statblock-roll-mode-bar {
+    background: var(--vtt-input-bg) !important;
+    border-color: var(--vtt-border) !important;
+}
+html[data-vtt-skin="mimic-grimoire"] #statblock-content,
+html[data-vtt-skin="mimic-grimoire"] #statblock-creature-header {
     background: #f1e4cb !important;
     color: #2a1d12 !important;
 }

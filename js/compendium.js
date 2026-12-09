@@ -31,6 +31,28 @@
     let rawMonster = null;
     let isItalianMode = false;
     let pendingImportTokenSrc = null;
+    let statblockRollMode = 'normal'; // 'normal' | 'adv' | 'dis'
+
+    function updateStatblockRollModeButtons(root) {
+        const scope = root || document;
+        scope.querySelectorAll('.statblock-mode-btn').forEach(btn => {
+            const m = btn.getAttribute('data-mode') || 'normal';
+            const active = (m === statblockRollMode);
+            if (m === 'adv') {
+                btn.style.background = active ? '#166534' : 'transparent';
+                btn.style.color = active ? '#bbf7d0' : '#81c784';
+                btn.style.fontWeight = active ? 'bold' : 'normal';
+            } else if (m === 'dis') {
+                btn.style.background = active ? '#991b1b' : 'transparent';
+                btn.style.color = active ? '#fecaca' : '#e57373';
+                btn.style.fontWeight = active ? 'bold' : 'normal';
+            } else {
+                btn.style.background = active ? '#37474f' : 'transparent';
+                btn.style.color = active ? '#ffffff' : '#bdbdbd';
+                btn.style.fontWeight = active ? 'bold' : 'normal';
+            }
+        });
+    }
 
     function getEngine() {
         return (typeof window !== 'undefined' && window.engine) ? window.engine : ((typeof engine !== 'undefined') ? engine : null);
@@ -1181,24 +1203,41 @@
                 }
             }
 
+            const isD20Check = (diceCount === 1 && diceSides === 20);
+            const rollAdvDis = isD20Check && (statblockRollMode === 'adv' || statblockRollMode === 'dis');
+
             const rolledItems = [];
             let diceSum = 0;
-            for (let i = 0; i < diceCount; i++) {
-                const raw = Math.floor(Math.random() * diceSides) + 1;
-                diceSum += raw;
-                rolledItems.push({
-                    dice: diceSides,
-                    raw: raw,
-                    total: raw + bonus
-                });
+            let totalResult = 0;
+            // expr base senza bonus: dice.js aggiungerà automaticamente +bonus evitando il raddoppio
+            let expr = `${diceCount}d${diceSides}`;
+            let modePayload = 'total';
+
+            if (rollAdvDis) {
+                const r1 = Math.floor(Math.random() * 20) + 1;
+                const r2 = Math.floor(Math.random() * 20) + 1;
+                rolledItems.push({ dice: 20, raw: r1, total: r1 + bonus });
+                rolledItems.push({ dice: 20, raw: r2, total: r2 + bonus });
+                const chosenRaw = statblockRollMode === 'adv' ? Math.max(r1, r2) : Math.min(r1, r2);
+                diceSum = chosenRaw;
+                totalResult = chosenRaw + bonus;
+                expr = statblockRollMode === 'adv' ? '2d20 (Vantaggio)' : '2d20 (Svantaggio)';
+                modePayload = 'each';
+            } else {
+                for (let i = 0; i < diceCount; i++) {
+                    const raw = Math.floor(Math.random() * diceSides) + 1;
+                    diceSum += raw;
+                    rolledItems.push({
+                        dice: diceSides,
+                        raw: raw,
+                        total: raw + bonus
+                    });
+                }
+                totalResult = diceSum + bonus;
             }
 
-            const totalResult = diceSum + bonus;
             const rollId = Date.now() + '_' + Math.random().toString(36).substr(2, 6);
             window.lastRollId = rollId;
-
-            // expr base senza bonus: dice.js aggiungerà automaticamente +bonus evitando il raddoppio
-            const expr = `${diceCount}d${diceSides}`;
 
             // Determina se il tiro deve essere pubblico o segreto per il DM
             const chatPublicCb = document.getElementById('chat-rolls-public');
@@ -1218,7 +1257,7 @@
                 player: creatureName ? `${creatureName} [${rollLabel}]${secretTag}` : `${rollLabel}${secretTag}`,
                 expression: expr,
                 bonus: bonus,
-                mode: 'total',
+                mode: modePayload,
                 rolls: rolledItems,
                 diceSum: diceSum,
                 result: totalResult,
@@ -1893,16 +1932,26 @@
             const tokenAvatarSrc = sanitizeImageSrc(rawAvatar) || this.generateLetterToken(m);
             const sourceBadgeHtml = m.source_badge ? `<span style="font-size: 11px; color: #4fc3f7; font-family: sans-serif; font-weight: bold; margin-left: 8px;">${escapeHTML(m.source_badge)}</span>` : '';
 
+            const uiIsIt = isItalianMode || (typeof localStorage === 'undefined' || localStorage.getItem('vtt_lang') !== 'en');
+            const lblNorm = 'Norm';
+            const lblAdv = uiIsIt ? '✨ Vant' : '✨ Adv';
+            const lblDis = uiIsIt ? '💢 Svant' : '💢 Dis';
+
             details.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #b71c1c; padding-bottom: 6px; margin-bottom: 8px;">
+                <div id="statblock-creature-header" class="statblock-creature-header" style="position: sticky; top: -12px; z-index: 6; background: #181818; margin: -12px -12px 8px -12px; padding: 10px 12px 6px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 2px solid #b71c1c; box-shadow: 0 4px 10px rgba(0,0,0,0.35);">
                     <div style="flex: 1; min-width: 0;">
-                        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap;">
-                            <div style="font-size: 18px; font-weight: bold; color: #ef5350; font-family: serif; letter-spacing: 0.5px;">${escapeHTML(m.name)}</div>
+                        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap: 4px;">
+                            <div style="font-size: 18px; font-weight: bold; color: #ef5350; font-family: serif; letter-spacing: 0.5px; overflow: hidden; text-overflow: ellipsis;">${escapeHTML(m.name)}</div>
                             ${sourceBadgeHtml}
                         </div>
-                        <div style="font-style: italic; color: #9e9e9e; font-size: 11px;">${escapeHTML(sizeType)}</div>
+                        <div style="font-style: italic; color: #9e9e9e; font-size: 11px; overflow: hidden; text-overflow: ellipsis;">${escapeHTML(sizeType)}</div>
                     </div>
-                    <div id="statblock-avatar-wrapper" style="position: relative; cursor: pointer; margin-left: 10px; flex-shrink: 0;" title="Clicca per cambiare immagine o premi Ctrl+V con un token copiato negli appunti">
+                    <div id="statblock-roll-mode-bar" style="display: inline-flex; align-items: center; background: #111318; border: 1px solid #3c3c44; border-radius: 6px; padding: 2px; gap: 2px; flex-shrink: 0;" title="Modalità tiri d20 (TxC, Iniziativa, TS, Abilità, Caratteristiche)">
+                        <button type="button" class="statblock-mode-btn" data-mode="normal" style="padding: 3px 6px; border: none; border-radius: 4px; cursor: pointer; font-size: 10.5px; white-space: nowrap; line-height: 1.2;" title="Tiro Normale (1d20)">${lblNorm}</button>
+                        <button type="button" class="statblock-mode-btn" data-mode="adv" style="padding: 3px 6px; border: none; border-radius: 4px; cursor: pointer; font-size: 10.5px; white-space: nowrap; line-height: 1.2;" title="Vantaggio (2d20 tenendo il più alto)">${lblAdv}</button>
+                        <button type="button" class="statblock-mode-btn" data-mode="dis" style="padding: 3px 6px; border: none; border-radius: 4px; cursor: pointer; font-size: 10.5px; white-space: nowrap; line-height: 1.2;" title="Svantaggio (2d20 tenendo il più basso)">${lblDis}</button>
+                    </div>
+                    <div id="statblock-avatar-wrapper" style="position: relative; cursor: pointer; flex-shrink: 0;" title="Clicca per cambiare immagine o premi Ctrl+V con un token copiato negli appunti">
                         <img id="statblock-avatar-img" src="${escapeHTML(tokenAvatarSrc)}" style="width: 52px; height: 52px; border-radius: 50%; border: 2px solid #ef5350; object-fit: cover; background: #111; box-shadow: 0 2px 6px rgba(0,0,0,0.6);">
                         <span style="position: absolute; bottom: -2px; right: -2px; background: #b71c1c; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: white;" title="Cambia Token">📷</span>
                         <input type="file" id="statblock-avatar-file-input" accept="image/*" style="display: none;">
@@ -1939,6 +1988,16 @@
                 ${lairHtml}
                 ${regHtml}
             `;
+
+            // Bind selettore Normale / Vantaggio / Svantaggio (persiste come nella Scheda PG)
+            updateStatblockRollModeButtons(details);
+            details.querySelectorAll('.statblock-mode-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    statblockRollMode = btn.getAttribute('data-mode') || 'normal';
+                    updateStatblockRollModeButtons(details);
+                });
+            });
 
             // Bind click eventi sui bottoni tiro dado interattivi
             details.querySelectorAll('.statblock-roll-btn').forEach(btn => {
