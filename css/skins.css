@@ -1,0 +1,556 @@
+/* ============================================================================
+   css/skins.css — Sistema Modulare di Skin Grafiche per Andr3a VTT
+   ----------------------------------------------------------------------------
+   Architettura 100% non invasiva basata su CSS Custom Properties (--vtt-*).
+   - Skin "default" (Standard / Classica): 0 override applicati, aspetto 100% originale.
+   - Skin predefinita al primo avvio: "discord-pro" (Discord Native Pro).
+   - 0 font esterni (100% CSP-safe dentro Discord Activity), 0 CPU a riposo.
+   - Compatibile 1:1 sia con Andr3a-VTT-Discord-5e sia con il VTT principale.
+   ============================================================================ */
+
+/* ===== 1. VARIABILI PER CIASCUNA SKIN (attive solo fuori da "default") ===== */
+
+/* 🟣 Discord Native Pro (Predefinita) */
+html[data-vtt-skin="discord-pro"] {
+    --vtt-canvas-bg: #111214;
+    --vtt-rail-bg: #1e1f22;
+    --vtt-sidebar-bg: #2b2d31;
+    --vtt-surface: #313338;
+    --vtt-surface-2: #232428;
+    --vtt-panel-bg: rgba(43, 45, 49, 0.94);
+    --vtt-panel-head: #232428;
+    --vtt-border: rgba(255, 255, 255, 0.1);
+    --vtt-border-strong: rgba(88, 101, 242, 0.72);
+    --vtt-text: #f2f3f5;
+    --vtt-muted: #949ba4;
+    --vtt-accent: #5865f2;
+    --vtt-accent-hi: #808aff;
+    --vtt-accent-text: #ffffff;
+    --vtt-accent-soft: rgba(88, 101, 242, 0.24);
+    --vtt-cta-bg: linear-gradient(135deg, #5865f2 0%, #7289da 100%);
+    --vtt-cta-text: #ffffff;
+    --vtt-btn-bg: #383a40;
+    --vtt-btn-hover: #464952;
+    --vtt-input-bg: #1e1f22;
+    --vtt-radius: 7px;
+    --vtt-panel-radius: 12px;
+    --vtt-shadow: 0 12px 30px rgba(0, 0, 0, 0.56);
+    --vtt-glow: 0 0 14px rgba(88, 101, 242, 0.28);
+    --vtt-blur: 10px;
+    --vtt-font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --vtt-font-head: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --vtt-lobby-bg: radial-gradient(circle at 50% 15%, #2b2f47 0%, #1e1f22 70%);
+}
+
+/* 🌑 Ossidiana & Oro (Dark Fantasy Moderno) */
+html[data-vtt-skin="obsidian-gold"] {
+    --vtt-canvas-bg: #080a0f;
+    --vtt-rail-bg: #0d1017;
+    --vtt-sidebar-bg: linear-gradient(180deg, #131722 0%, #0d1018 100%);
+    --vtt-surface: #181e2c;
+    --vtt-surface-2: #111520;
+    --vtt-panel-bg: rgba(16, 20, 31, 0.92);
+    --vtt-panel-head: linear-gradient(90deg, #1e2436 0%, #151926 100%);
+    --vtt-border: rgba(212, 175, 55, 0.28);
+    --vtt-border-strong: rgba(212, 175, 55, 0.62);
+    --vtt-text: #f3efe6;
+    --vtt-muted: #a69f91;
+    --vtt-accent: #d4af37;
+    --vtt-accent-hi: #f2d272;
+    --vtt-accent-text: #161106;
+    --vtt-accent-soft: rgba(212, 175, 55, 0.18);
+    --vtt-cta-bg: linear-gradient(135deg, #f3d273 0%, #c48e26 100%);
+    --vtt-cta-text: #161004;
+    --vtt-btn-bg: rgba(255, 255, 255, 0.055);
+    --vtt-btn-hover: rgba(212, 175, 55, 0.18);
+    --vtt-input-bg: #0b0e15;
+    --vtt-radius: 7px;
+    --vtt-panel-radius: 11px;
+    --vtt-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 228, 150, 0.08);
+    --vtt-glow: 0 0 16px rgba(212, 175, 55, 0.22);
+    --vtt-blur: 10px;
+    --vtt-font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --vtt-font-head: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    --vtt-lobby-bg: radial-gradient(circle at 50% 15%, #231d12 0%, #090b10 70%);
+}
+
+/* 📜 Grimorio del Mimic (Taverna & Pergamena) */
+html[data-vtt-skin="mimic-grimoire"] {
+    --vtt-canvas-bg: #100b08;
+    --vtt-rail-bg: #160f0b;
+    --vtt-sidebar-bg: linear-gradient(180deg, #241913 0%, #19110d 100%);
+    --vtt-surface: #2d1f17;
+    --vtt-surface-2: #1d140f;
+    --vtt-panel-bg: rgba(33, 23, 17, 0.94);
+    --vtt-panel-head: linear-gradient(90deg, #38251a 0%, #261912 100%);
+    --vtt-border: rgba(205, 148, 82, 0.34);
+    --vtt-border-strong: #e3a75d;
+    --vtt-text: #f6e9d5;
+    --vtt-muted: #bfa88e;
+    --vtt-accent: #c97b36;
+    --vtt-accent-hi: #ebb36c;
+    --vtt-accent-text: #1b0f05;
+    --vtt-accent-soft: rgba(201, 123, 54, 0.22);
+    --vtt-cta-bg: linear-gradient(135deg, #e09d4f 0%, #a85c24 100%);
+    --vtt-cta-text: #1a0e05;
+    --vtt-btn-bg: rgba(235, 195, 145, 0.085);
+    --vtt-btn-hover: rgba(217, 155, 82, 0.22);
+    --vtt-input-bg: #140d09;
+    --vtt-radius: 6px;
+    --vtt-panel-radius: 10px;
+    --vtt-shadow: 0 14px 34px rgba(0, 0, 0, 0.76);
+    --vtt-glow: 0 0 14px rgba(217, 155, 82, 0.22);
+    --vtt-blur: 8px;
+    --vtt-font-ui: 'Segoe UI', system-ui, sans-serif;
+    --vtt-font-head: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    --vtt-lobby-bg: radial-gradient(circle at 50% 15%, #342115 0%, #110b08 72%);
+}
+
+/* 🔮 Arcano Astrale (Aether Glass Cyan & Violet) */
+html[data-vtt-skin="astral-aether"] {
+    --vtt-canvas-bg: #050814;
+    --vtt-rail-bg: #080d1e;
+    --vtt-sidebar-bg: linear-gradient(180deg, #101936 0%, #0a1024 100%);
+    --vtt-surface: #152147;
+    --vtt-surface-2: #0d1530;
+    --vtt-panel-bg: rgba(14, 22, 48, 0.88);
+    --vtt-panel-head: linear-gradient(90deg, #172756 0%, #21194d 100%);
+    --vtt-border: rgba(56, 189, 248, 0.28);
+    --vtt-border-strong: #38bdf8;
+    --vtt-text: #eaf4ff;
+    --vtt-muted: #93aed0;
+    --vtt-accent: #38bdf8;
+    --vtt-accent-hi: #7dd3fc;
+    --vtt-accent-text: #061322;
+    --vtt-accent-soft: rgba(56, 189, 248, 0.18);
+    --vtt-cta-bg: linear-gradient(135deg, #38bdf8 0%, #8b5cf6 100%);
+    --vtt-cta-text: #ffffff;
+    --vtt-btn-bg: rgba(56, 189, 248, 0.08);
+    --vtt-btn-hover: rgba(139, 92, 246, 0.24);
+    --vtt-input-bg: #070b1a;
+    --vtt-radius: 8px;
+    --vtt-panel-radius: 13px;
+    --vtt-shadow: 0 16px 36px rgba(3, 8, 28, 0.82);
+    --vtt-glow: 0 0 18px rgba(56, 189, 248, 0.26);
+    --vtt-blur: 12px;
+    --vtt-font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --vtt-font-head: 'Segoe UI', system-ui, sans-serif;
+    --vtt-lobby-bg: radial-gradient(circle at 50% 15%, #1c1e4a 0%, #060916 72%);
+}
+
+/* 🌲 Smeraldo Silvano (Emerald Warden) */
+html[data-vtt-skin="emerald-warden"] {
+    --vtt-canvas-bg: #070e0c;
+    --vtt-rail-bg: #0b1511;
+    --vtt-sidebar-bg: linear-gradient(180deg, #12211c 0%, #0c1713 100%);
+    --vtt-surface: #182c25;
+    --vtt-surface-2: #101d18;
+    --vtt-panel-bg: rgba(16, 30, 25, 0.92);
+    --vtt-panel-head: linear-gradient(90deg, #183229 0%, #11221c 100%);
+    --vtt-border: rgba(52, 211, 153, 0.26);
+    --vtt-border-strong: #34d399;
+    --vtt-text: #ebf5f0;
+    --vtt-muted: #92b3a6;
+    --vtt-accent: #10b981;
+    --vtt-accent-hi: #6ee7b7;
+    --vtt-accent-text: #041b13;
+    --vtt-accent-soft: rgba(16, 185, 129, 0.2);
+    --vtt-cta-bg: linear-gradient(135deg, #34d399 0%, #059669 100%);
+    --vtt-cta-text: #031a12;
+    --vtt-btn-bg: rgba(236, 253, 245, 0.06);
+    --vtt-btn-hover: rgba(52, 211, 153, 0.18);
+    --vtt-input-bg: #0a1410;
+    --vtt-radius: 8px;
+    --vtt-panel-radius: 12px;
+    --vtt-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+    --vtt-glow: 0 0 16px rgba(52, 211, 153, 0.22);
+    --vtt-blur: 10px;
+    --vtt-font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --vtt-font-head: 'Palatino Linotype', Georgia, serif;
+    --vtt-lobby-bg: radial-gradient(circle at 50% 15%, #123326 0%, #070e0c 72%);
+}
+
+/* ⚡ Minimal Tattico (Slate Ultra-Clean) */
+html[data-vtt-skin="slate-tactical"] {
+    --vtt-canvas-bg: #090a0d;
+    --vtt-rail-bg: #0e1015;
+    --vtt-sidebar-bg: #14171d;
+    --vtt-surface: #1b1f27;
+    --vtt-surface-2: #12151b;
+    --vtt-panel-bg: rgba(20, 23, 29, 0.95);
+    --vtt-panel-head: #191d25;
+    --vtt-border: rgba(255, 255, 255, 0.11);
+    --vtt-border-strong: rgba(255, 255, 255, 0.34);
+    --vtt-text: #f8fafc;
+    --vtt-muted: #8b95a5;
+    --vtt-accent: #f43f5e;
+    --vtt-accent-hi: #fb7185;
+    --vtt-accent-text: #ffffff;
+    --vtt-accent-soft: rgba(244, 63, 94, 0.18);
+    --vtt-cta-bg: #f8fafc;
+    --vtt-cta-text: #0f1115;
+    --vtt-btn-bg: #20252f;
+    --vtt-btn-hover: #2c3340;
+    --vtt-input-bg: #0d0f14;
+    --vtt-radius: 6px;
+    --vtt-panel-radius: 8px;
+    --vtt-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+    --vtt-glow: none;
+    --vtt-blur: 6px;
+    --vtt-font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --vtt-font-head: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --vtt-lobby-bg: radial-gradient(circle at 50% 15%, #1c202a 0%, #090a0d 70%);
+}
+
+/* ===== 2. SELETTORE SKIN INTEGRATO (visibile anche in Standard!) ===== */
+#vtt-skin-select,
+.vtt-skin-select {
+    height: 24px;
+    padding: 0 6px;
+    margin: 0;
+    width: auto !important;
+    max-width: 118px;
+    border-radius: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+    background: #232732;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+    line-height: 1;
+}
+#vtt-skin-select:hover,
+.vtt-skin-select:hover {
+    border-color: #818cf8;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #vtt-skin-select,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) .vtt-skin-select {
+    background: var(--vtt-input-bg) !important;
+    color: var(--vtt-accent-hi) !important;
+    border: 1px solid var(--vtt-border-strong) !important;
+    border-radius: var(--vtt-radius) !important;
+}
+
+/* ===== 3. REGOLE VISIVE GLOBALI (SOLO QUANDO SKIN != "default") ===== */
+
+html[data-vtt-skin]:not([data-vtt-skin="default"]) body {
+    background-color: var(--vtt-canvas-bg);
+    color: var(--vtt-text);
+    font-family: var(--vtt-font-ui);
+}
+
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #main-canvas-container {
+    background-color: var(--vtt-canvas-bg) !important;
+}
+
+/* Scrollbar moderne e sottili */
+html[data-vtt-skin]:not([data-vtt-skin="default"]) ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) ::-webkit-scrollbar-thumb {
+    background: var(--vtt-border-strong);
+    border-radius: 6px;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) ::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* ---- RAIL SINISTRO STRUMENTI (#dm-tool-rail) ---- */
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-tool-rail {
+    background: var(--vtt-rail-bg) !important;
+    border-right: 1px solid var(--vtt-border) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-tool-rail .tool-btn,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-tool-rail .rail-action-btn {
+    background: var(--vtt-btn-bg) !important;
+    color: var(--vtt-text) !important;
+    border: 1px solid var(--vtt-border) !important;
+    border-radius: var(--vtt-radius) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-tool-rail .tool-btn:hover,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-tool-rail .rail-action-btn:hover {
+    background: var(--vtt-btn-hover) !important;
+    border-color: var(--vtt-border-strong) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-tool-rail .tool-btn.active,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-tool-rail .rail-action-btn.active {
+    background: var(--vtt-accent) !important;
+    color: var(--vtt-accent-text) !important;
+    border-color: var(--vtt-accent-hi) !important;
+    box-shadow: var(--vtt-glow) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-tool-rail .rail-sep {
+    background: var(--vtt-border) !important;
+}
+
+/* ---- SIDEBAR DM (#sidebar) & MINI-STRISCIA (#dm-sidebar-strip) ---- */
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #sidebar {
+    background: var(--vtt-sidebar-bg) !important;
+    border-right: 1px solid var(--vtt-border) !important;
+    color: var(--vtt-text) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-header-bar {
+    border-bottom: 1px solid var(--vtt-border);
+    padding-bottom: 6px;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #sidebar h2 {
+    font-family: var(--vtt-font-head) !important;
+    color: var(--vtt-accent-hi) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #sidebar h3 {
+    font-family: var(--vtt-font-head) !important;
+    border-bottom: 1px solid var(--vtt-border) !important;
+    color: var(--vtt-text) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #btn-collapse-sidebar,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #lang-toggle {
+    background: var(--vtt-btn-bg) !important;
+    color: var(--vtt-text) !important;
+    border: 1px solid var(--vtt-border) !important;
+    border-radius: var(--vtt-radius) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #btn-collapse-sidebar:hover,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #lang-toggle:hover {
+    background: var(--vtt-btn-hover) !important;
+    border-color: var(--vtt-border-strong) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #btn-toggle-tracker {
+    background: var(--vtt-cta-bg) !important;
+    color: var(--vtt-cta-text) !important;
+    border-radius: var(--vtt-radius) !important;
+    box-shadow: var(--vtt-glow) !important;
+    padding: 7px 10px !important;
+    letter-spacing: 0.01em;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #active-tool-bar {
+    background: var(--vtt-surface-2) !important;
+    border: 1px solid var(--vtt-border) !important;
+    border-radius: var(--vtt-radius) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #active-tool-name {
+    color: var(--vtt-accent-hi) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-sidebar-strip {
+    background: var(--vtt-sidebar-bg) !important;
+    border-right: 1px solid var(--vtt-border-strong) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-sidebar-strip #btn-expand-sidebar {
+    background: var(--vtt-accent) !important;
+    color: var(--vtt-accent-text) !important;
+    border-color: var(--vtt-accent-hi) !important;
+    box-shadow: var(--vtt-glow) !important;
+}
+
+/* ---- CONTROLLI TOKEN SELEZIONATO (#selected-token-controls) ---- */
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #selected-token-controls,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #selected-note-controls,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #fog-brush-controls,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #grid-align-controls {
+    background: var(--vtt-surface) !important;
+    border: 1px solid var(--vtt-border) !important;
+    border-radius: var(--vtt-panel-radius) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #selected-token-title {
+    font-family: var(--vtt-font-head) !important;
+    color: var(--vtt-accent-hi) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) .tok-tabs-bar {
+    background: var(--vtt-surface-2) !important;
+    border: 1px solid var(--vtt-border) !important;
+    border-radius: var(--vtt-radius) !important;
+    padding: 3px !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) .tok-tab-btn {
+    background: transparent !important;
+    color: var(--vtt-muted) !important;
+    border: 1px solid transparent !important;
+    border-radius: calc(var(--vtt-radius) - 2px) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) .tok-tab-btn.active {
+    background: var(--vtt-accent) !important;
+    color: var(--vtt-accent-text) !important;
+    border-color: transparent !important;
+    box-shadow: var(--vtt-glow) !important;
+}
+
+/* ---- INPUT & SELECT UNIFORMATI ---- */
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #sidebar input[type="text"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #sidebar input[type="number"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #sidebar select,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #sidebar textarea,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #campaign-panel input[type="text"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #campaign-panel select,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #map-panel input[type="number"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #map-panel select,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #aoe-panel input[type="number"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #aoe-panel select,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #token-panel input[type="text"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #token-panel input[type="number"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #token-panel select,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-clocks-window input[type="text"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-clocks-window select,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dice-panel input[type="number"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dice-panel select,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #chat-panel input[type="text"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #chat-panel select,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-token-panel input[type="number"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-token-panel select,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-shape-panel input[type="number"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-shape-panel select,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-evoke-panel input[type="text"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-evoke-panel input[type="number"],
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-evoke-panel select {
+    background-color: var(--vtt-input-bg) !important;
+    color: var(--vtt-text) !important;
+    border: 1px solid var(--vtt-border) !important;
+    border-radius: var(--vtt-radius) !important;
+}
+
+/* ---- DOCK DESTRO (#dm-floating-tools): CERCHI COLORATI RAFFINATI ---- */
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-floating-tools > button {
+    background: var(--vtt-panel-bg) !important;
+    border-radius: 50% !important;
+    box-shadow: var(--vtt-shadow) !important;
+    backdrop-filter: blur(var(--vtt-blur));
+    -webkit-backdrop-filter: blur(var(--vtt-blur));
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-floating-tools > button:hover {
+    transform: translateX(-2px) scale(1.06);
+    filter: brightness(1.14);
+    box-shadow: var(--vtt-shadow), var(--vtt-glow) !important;
+}
+
+/* ---- TUTTI I PANNELLI FLOTTANTI (DM + GIOCATORE + COMPATIBILITÀ VTT PRINCIPALE) ---- */
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-tracker,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #campaign-panel,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #map-panel,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #aoe-panel,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #token-panel,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-clocks-window,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-fog-rooms-window,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-secret-area-window,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #chat-panel,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dice-panel,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-handout-window,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-statblock-window,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #pc-sheet-window,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-tracker,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-token-panel,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-shape-panel,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-evoke-panel,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #handout-window,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-toolbar,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #btn-toggle-toolbar,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #audio-panel,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #player-audio-panel,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #tv-calibration-panel {
+    background: var(--vtt-panel-bg) !important;
+    border-color: var(--vtt-border-strong) !important;
+    border-radius: var(--vtt-panel-radius) !important;
+    box-shadow: var(--vtt-shadow) !important;
+    color: var(--vtt-text) !important;
+    backdrop-filter: blur(var(--vtt-blur));
+    -webkit-backdrop-filter: blur(var(--vtt-blur));
+}
+
+/* Intestazioni pannelli flottanti */
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-tracker-header,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #campaign-panel-header,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #map-panel-header,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #aoe-panel-header,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #token-panel-header,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-clocks-header,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-fog-rooms-header,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-secret-area-header,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #chat-panel-header,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dice-panel-header,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-handout-header,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dm-statblock-header,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #handout-header {
+    background: var(--vtt-panel-head) !important;
+    border-bottom: 1px solid var(--vtt-border) !important;
+    font-family: var(--vtt-font-head) !important;
+}
+
+/* Sotto-card interne dei pannelli */
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #tracker-list,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #token-gallery-scroll,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dice3d-settings-box {
+    background: var(--vtt-surface-2) !important;
+    border-color: var(--vtt-border) !important;
+    border-radius: var(--vtt-radius) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dice-panel .roll-btn {
+    background: var(--vtt-btn-bg) !important;
+    color: var(--vtt-text) !important;
+    border: 1px solid var(--vtt-border) !important;
+    border-radius: var(--vtt-radius) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #dice-panel .roll-btn:hover {
+    background: var(--vtt-btn-hover) !important;
+    border-color: var(--vtt-border-strong) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #btn-roll-dice {
+    background: var(--vtt-cta-bg) !important;
+    color: var(--vtt-cta-text) !important;
+    border-radius: var(--vtt-radius) !important;
+    box-shadow: var(--vtt-glow) !important;
+}
+
+/* Login Overlay Giocatore & Modali JSON / Conferma */
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #login-overlay > div,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #modal-json-import > div,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #modal-unsaved-map > div {
+    background: var(--vtt-panel-bg) !important;
+    border: 1.5px solid var(--vtt-border-strong) !important;
+    border-radius: var(--vtt-panel-radius) !important;
+    box-shadow: var(--vtt-shadow) !important;
+    color: var(--vtt-text) !important;
+}
+
+/* ---- ACCENTO SPECIALE GRIMORIO DEL MIMIC: Scheda Mostro su pergamena calda ---- */
+html[data-vtt-skin="mimic-grimoire"] #statblock-content {
+    background: #f1e4cb !important;
+    color: #2a1d12 !important;
+}
+html[data-vtt-skin="mimic-grimoire"] #statblock-content strong,
+html[data-vtt-skin="mimic-grimoire"] #statblock-content h1,
+html[data-vtt-skin="mimic-grimoire"] #statblock-content h2,
+html[data-vtt-skin="mimic-grimoire"] #statblock-content h3 {
+    color: #6b2416 !important;
+    font-family: var(--vtt-font-head) !important;
+}
+
+/* ---- LOBBY DISCORD (discord.html) ---- */
+html[data-vtt-skin]:not([data-vtt-skin="default"]) body.vtt-lobby-page {
+    background: var(--vtt-lobby-bg) !important;
+    color: var(--vtt-text) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) .lobby-card {
+    background: var(--vtt-panel-bg) !important;
+    border: 1.5px solid var(--vtt-border-strong) !important;
+    border-radius: var(--vtt-panel-radius) !important;
+    box-shadow: var(--vtt-shadow), var(--vtt-glow) !important;
+    backdrop-filter: blur(var(--vtt-blur));
+    -webkit-backdrop-filter: blur(var(--vtt-blur));
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) .lobby-card h1 {
+    font-family: var(--vtt-font-head) !important;
+    color: var(--vtt-text) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) .lobby-card .user-box,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) .lobby-card .room-status,
+html[data-vtt-skin]:not([data-vtt-skin="default"]) .lobby-card .local-fields {
+    background: var(--vtt-surface-2) !important;
+    border-color: var(--vtt-border) !important;
+    border-radius: var(--vtt-radius) !important;
+}
+html[data-vtt-skin]:not([data-vtt-skin="default"]) #btn-back-to-lobby {
+    background: var(--vtt-panel-bg) !important;
+    color: var(--vtt-accent-hi) !important;
+    border-color: var(--vtt-border-strong) !important;
+}

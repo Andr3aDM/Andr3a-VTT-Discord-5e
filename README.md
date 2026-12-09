@@ -17,6 +17,7 @@
   - **🚫 Espulsione (Kick) e Chiusura Stanza pulite:** svuotano istantaneamente mappa/token lato client espulso e riportano alla Lobby Discord.
 - **🗺️ Mappa, Nebbia di Guerra & Strumenti Tattici:**
   - Motore Canvas 2D multi-livello (**0% CPU a riposo**, sincronizzazione `STATE_SYNC < 3 KB`, chunking WebSocket per mappe grandi) e **sidebar Master riducibile a mini-striscia icone rapide** (`◀ Riduci` ↔ `▶`) per liberare tutto lo schermo mappa.
+  - **🎨 7 Skin grafiche selezionabili** (predefinita *Discord Pro*, più *Standard/Classica*, *Ossidiana & Oro*, *Grimorio Mimic*, *Arcano Astrale*, *Smeraldo Silvano* e *Minimal Tattico*), salvate per dispositivo in `localStorage` senza impatti su rete o CPU.
   - Nebbia di guerra manuale + **🚪 Svela Stanze in 1 clic**, disegni pubblici e privati DM, `Ctrl+Z` / `Ctrl+Y` (15 passi), puntatore laser e ping.
   - **👣 Drag Ruler 5e** al trascinamento con velocità e waypoint, sagome AoE (Cono, Sfera, Linea, Quadrato), quota/volo e direzione (Facing) sui token.
   - **🎭 Modalità Scena / Teatro della Mente**, **⏱️ Orologi di Progresso / Countdown**, **🕵️ Area Segreta DM & Gruppi d'Incontro**.
@@ -45,6 +46,7 @@
   - **🚫 Clean Kick & Room Close:** immediately wipes local map/tokens on the kicked client and returns cleanly to the Discord Lobby.
 - **🗺️ Tactical Map, Fog of War & GM Tools:**
   - Multi-layer 2D Canvas engine (**0% idle CPU**, `STATE_SYNC < 3 KB`, WebSocket chunking for large maps) plus a **collapsible GM sidebar mini-strip** (`◀ Collapse` ↔ `▶`) to maximize visible map space in 1 click.
+  - **🎨 7 Selectable UI Skins** (*Discord Pro* default, plus *Standard/Classic*, *Obsidian Gold*, *Mimic Grimoire*, *Astral Aether*, *Emerald Warden*, and *Tactical Slate*), saved locally per device in `localStorage` with zero network or CPU overhead.
   - Fog of War + **🚪 1-Click Room Reveal**, public & GM-only drawings, `Ctrl+Z` / `Ctrl+Y` (15 steps), laser pointer & pings.
   - **👣 5e Drag Ruler** with movement speed & waypoints, AoE templates (Cone, Sphere, Line, Square), elevation & facing marks.
   - **🎭 Scene / Theater of the Mind Mode**, **⏱️ Progress & Countdown Clocks**, **🕵️ GM Secret Area & Encounter Groups**.
